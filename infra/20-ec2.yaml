@@ -1,0 +1,76 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Jaay palier 2 : vitrine de comparaison sur un serveur EC2 (supprimee au palier 3)"
+
+Parameters:
+  ImageAMI:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+  Branche:
+    Type: String
+    Default: main
+
+Resources:
+  RoleServeur:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-ec2-vitrine
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  ProfilServeur:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: jaay-ec2-vitrine
+      Roles:
+        - !Ref RoleServeur
+
+  GroupeSecurite:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: jaay-ec2-vitrine
+      GroupDescription: "Jaay vitrine : port 80 seulement, pas de SSH"
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+
+  Serveur:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ImageAMI
+      InstanceType: t4g.micro
+      IamInstanceProfile: !Ref ProfilServeur
+      SecurityGroupIds:
+        - !GetAtt GroupeSecurite.GroupId
+      Tags:
+        - Key: Name
+          Value: jaay-vitrine
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -e
+          dnf install -y nginx
+          SOURCE=https://raw.githubusercontent.com/harounambaye/jaay/refs/heads/${Branche}/vitrine
+          DEST=/usr/share/nginx/html
+          mkdir -p $DEST/images
+          curl -fsSL $SOURCE/index.html -o $DEST/index.html
+          for photo in mangues bissap wax poivre karite; do
+            curl -fsSL $SOURCE/images/$photo.jpg -o $DEST/images/$photo.jpg
+          done
+          systemctl enable --now nginx
+
+Outputs:
+  Adresse:
+    Description: Adresse de la vitrine a ouvrir sur le telephone
+    Value: !Sub "http://${Serveur.PublicIp}"
+  Instance:
+    Description: Identifiant du serveur, pour Session Manager
+    Value: !Ref Serveur
