@@ -1,0 +1,13 @@
+Phrase	SoundsLike	IPA	DisplayAs
+bissap			bissap
+ditakh			ditakh
+madd			madd
+bouye			bouye
+thiouraye			thiouraye
+thiakry			thiakry
+wax			wax
+Casamance			Casamance
+Tilène			Tilène
+Sandaga			Sandaga
+Médina			Médina
+Colobane			Colobane
