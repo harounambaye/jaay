@@ -1,0 +1,31 @@
+{
+  "_note": "Version minimale livrée par Harouna (HA4). Papa la complète et justifie le seuil dans PA5.",
+  "seuil_confiance": 70,
+  "rayons": [
+    {
+      "id": "fruits-legumes",
+      "nom": "Fruits et légumes",
+      "etiquettes": ["Fruit", "Vegetable", "Produce", "Mango", "Banana", "Citrus Fruit", "Orange", "Lemon", "Tomato", "Onion", "Pepper", "Potato", "Cabbage", "Carrot", "Melon", "Watermelon"]
+    },
+    {
+      "id": "epices",
+      "nom": "Épices",
+      "etiquettes": ["Spice", "Herbs", "Seasoning", "Powder", "Chili Pepper", "Ginger", "Garlic", "Cinnamon", "Bean", "Seed", "Grain"]
+    },
+    {
+      "id": "tissus",
+      "nom": "Tissus",
+      "etiquettes": ["Textile", "Fabric", "Clothing", "Silk", "Linen", "Pattern", "Batik", "Scarf", "Apparel"]
+    },
+    {
+      "id": "artisanat",
+      "nom": "Artisanat",
+      "etiquettes": ["Basket", "Woven", "Pottery", "Handicraft", "Wood", "Sculpture", "Bead", "Jewelry", "Leather", "Art", "Craft"]
+    },
+    {
+      "id": "cosmetiques",
+      "nom": "Cosmétiques",
+      "etiquettes": ["Cosmetics", "Bottle", "Lotion", "Soap", "Perfume", "Cream", "Shea Butter", "Oil", "Jar"]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refuse un commit dont le message mentionne Claude (règle de l'équipe Jaay).
+if grep -qiE '^co-authored-by:.*(claude|anthropic)|^claude-session:|generated with.*claude' "$1"; then
+  echo "Commit refusé : retirez la mention de Claude du message." >&2
+  exit 1
+fi
