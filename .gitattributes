@@ -1,0 +1,17 @@
+# Les scripts et le filtre des commits doivent garder des fins de ligne Unix,
+# sinon ils échouent sous Git Bash et dans CloudShell.
+*.sh            text eol=lf
+.githooks/*     text eol=lf
+*.py            text eol=lf
+*.yaml          text eol=lf
+*.json          text eol=lf
+donnees/vocabulaire.txt text eol=lf
+
+*.jpg  binary
+*.png  binary
+*.m4a  binary
+*.mp3  binary
+*.mp4  binary
+*.webm binary
+*.ogg  binary
+*.wav  binary
