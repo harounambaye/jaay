@@ -53,6 +53,8 @@ Resources:
       Tags:
         - Key: Name
           Value: jaay-vitrine
+        - Key: Projet
+          Value: jaay
       UserData:
         Fn::Base64: !Sub |
           #!/bin/bash
