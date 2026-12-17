@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaay · page de test du catalogue</title>
+<style>
+  :root {
+    --fond: #f6f1e7; --carte: #fffdf8; --encre: #1f1a14; --doux: #6b6257;
+    --accent: #c4512b; --accent-fonce: #9c3d1f; --ligne: #e4dccd; --ok: #2f7a4b; --ko: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--encre); }
+  header { padding: 20px 16px 12px; max-width: 960px; margin: auto; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+  h1 span { color: var(--accent); }
+  .sous-titre { margin: 4px 0 0; color: var(--doux); font-size: .9rem; }
+  main { max-width: 960px; margin: auto; padding: 0 16px 40px; }
+  .reglages { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .reglages input { flex: 1 1 320px; padding: 10px 12px; border: 1px solid var(--ligne); border-radius: 10px; font: inherit; background: var(--carte); }
+  button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: var(--accent-fonce); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #e9a78f; outline-offset: 2px; }
+  .rayons { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .rayons button { background: var(--carte); color: var(--encre); border: 1px solid var(--ligne); font-weight: 500; }
+  .rayons button[aria-pressed="true"] { background: var(--encre); color: #fff; border-color: var(--encre); }
+  .etat { padding: 10px 12px; border-radius: 10px; background: var(--carte); border: 1px solid var(--ligne); color: var(--doux); }
+  .etat.ok { color: var(--ok); } .etat.ko { color: var(--ko); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .fiche { background: var(--carte); border: 1px solid var(--ligne); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .photo { aspect-ratio: 4 / 3; background: #eadfcb; display: grid; place-items: center; color: var(--doux); font-size: .85rem; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .corps { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .rayon { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 600; }
+  .nom { font-weight: 700; font-size: 1.05rem; }
+  .prix { font-weight: 700; }
+  .prix small { font-weight: 400; color: var(--doux); }
+  .desc { color: var(--doux); font-size: .9rem; line-height: 1.4; }
+  details { margin-top: 20px; }
+  pre { background: var(--encre); color: #f6f1e7; padding: 12px; border-radius: 10px; overflow: auto; font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jaay <span>·</span> test du catalogue</h1>
+  <p class="sous-titre">Outil de test de HA5. Appelle l'URL de <code>jaay-catalogue</code> et affiche les produits publiés.</p>
+</header>
+<main>
+  <form class="reglages" id="formulaire">
+    <input id="url" type="url" required placeholder="https://xxxx.lambda-url.us-east-1.on.aws/" aria-label="URL de jaay-catalogue">
+    <button type="submit">Charger</button>
+  </form>
+
+  <div class="rayons" id="rayons" role="group" aria-label="Filtrer par rayon"></div>
+
+  <p class="etat" id="etat" role="status">Colle l'URL du catalogue (sortie UrlCatalogue du déploiement), puis « Charger ».</p>
+  <section class="grille" id="grille" aria-live="polite"></section>
+
+  <details>
+    <summary>Réponse brute de la fonction</summary>
+    <pre id="brut">(rien encore)</pre>
+  </details>
+</main>
+
+<script>
+  const RAYONS = [
+    ["", "Tous"], ["fruits-legumes", "Fruits et légumes"], ["epices", "Épices"],
+    ["tissus", "Tissus"], ["artisanat", "Artisanat"], ["cosmetiques", "Cosmétiques"],
+  ];
+  const NOMS_RAYONS = Object.fromEntries(RAYONS);
+  const champUrl = document.getElementById("url");
+  const etat = document.getElementById("etat");
+  const grille = document.getElementById("grille");
+  const brut = document.getElementById("brut");
+  let rayonChoisi = "";
+
+  champUrl.value = localStorage.getItem("jaay-url-catalogue") || "";
+
+  const zoneRayons = document.getElementById("rayons");
+  for (const [id, nom] of RAYONS) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = nom;
+    bouton.setAttribute("aria-pressed", String(id === rayonChoisi));
+    bouton.addEventListener("click", () => {
+      rayonChoisi = id;
+      for (const b of zoneRayons.children) b.setAttribute("aria-pressed", "false");
+      bouton.setAttribute("aria-pressed", "true");
+      if (champUrl.value) charger();
+    });
+    zoneRayons.appendChild(bouton);
+  }
+
+  function afficherEtat(texte, classe = "") {
+    etat.textContent = texte;
+    etat.className = "etat " + classe;
+  }
+
+  // Tout le texte venant de la fonction est inséré avec textContent, jamais innerHTML.
+  function fiche(p) {
+    const carte = document.createElement("article");
+    carte.className = "fiche";
+
+    const photo = document.createElement("div");
+    photo.className = "photo";
+    if (p.photo_url) {
+      const img = document.createElement("img");
+      img.src = p.photo_url;
+      img.alt = p.produit || "Photo du produit";
+      img.loading = "lazy";
+      photo.appendChild(img);
+    } else {
+      photo.textContent = "Pas encore de photo";
+    }
+
+    const corps = document.createElement("div");
+    corps.className = "corps";
+    const ajouter = (classe, texte) => {
+      const el = document.createElement("div");
+      el.className = classe;
+      el.textContent = texte;
+      corps.appendChild(el);
+      return el;
+    };
+    ajouter("rayon", NOMS_RAYONS[p.rayon] || p.rayon || "Sans rayon");
+    ajouter("nom", p.produit || "(sans nom)");
+    const prix = ajouter("prix", typeof p.prix === "number" ? p.prix.toLocaleString("fr-FR") + " F CFA " : "Prix à confirmer ");
+    if (p.unite) {
+      const unite = document.createElement("small");
+      unite.textContent = "/ " + p.unite;
+      prix.appendChild(unite);
+    }
+    if (p.description) ajouter("desc", p.description);
+
+    carte.append(photo, corps);
+    return carte;
+  }
+
+  async function charger() {
+    const base = champUrl.value.trim();
+    localStorage.setItem("jaay-url-catalogue", base);
+    const adresse = new URL(base);
+    if (rayonChoisi) adresse.searchParams.set("rayon", rayonChoisi);
+
+    afficherEtat("Chargement…");
+    grille.replaceChildren();
+    const debut = performance.now();
+    try {
+      const reponse = await fetch(adresse);
+      const texte = await reponse.text();
+      brut.textContent = `HTTP ${reponse.status}\n\n` + texte;
+      if (!reponse.ok) throw new Error(`La fonction a répondu ${reponse.status}`);
+      const donnees = JSON.parse(texte);
+      const ms = Math.round(performance.now() - debut);
+      if (donnees.nombre === 0) {
+        afficherEtat(`Catalogue vide pour ce rayon (${ms} ms). Ajoute un produit publié dans la table.`);
+        return;
+      }
+      grille.replaceChildren(...donnees.produits.map(fiche));
+      afficherEtat(`${donnees.nombre} produit(s) publié(s), reçus en ${ms} ms.`, "ok");
+    } catch (erreur) {
+      afficherEtat("Erreur : " + erreur.message + ". Regarde la réponse brute plus bas.", "ko");
+    }
+  }
+
+  document.getElementById("formulaire").addEventListener("submit", (e) => {
+    e.preventDefault();
+    charger();
+  });
+</script>
+</body>
+</html>
