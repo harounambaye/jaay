@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaay · Marché Tilène</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f0; color: #2b2118; }
+    header { background: #c2410c; color: white; padding: 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; }
+    main { display: grid; gap: 16px; padding: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    .produit { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .produit img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .infos { padding: 10px; }
+    .infos h2 { margin: 0 0 4px; font-size: 1rem; }
+    .prix { font-weight: bold; color: #c2410c; }
+    .vendeuse { font-size: 0.85rem; color: #6b5e52; }
+    footer { text-align: center; font-size: 0.8rem; color: #6b5e52; padding: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jaay</h1>
+    <p>Les vendeuses du marché Tilène</p>
+  </header>
+
+  <main>
+    <article class="produit">
+      <img src="images/mangues.jpg" alt="Mangues">
+      <div class="infos">
+        <h2>Mangues</h2>
+        <p class="prix">1 000 F CFA / kg</p>
+        <p class="vendeuse">Awa · Fruits et légumes</p>
+      </div>
+    </article>
+
+    <article class="produit">
+      <img src="images/bissap.jpg" alt="Bissap">
+      <div class="infos">
+        <h2>Bissap</h2>
+        <p class="prix">1 500 F CFA / kg</p>
+        <p class="vendeuse">Fatou · Épices</p>
+      </div>
+    </article>
+
+    <article class="produit">
+      <img src="images/wax.jpg" alt="Tissu wax">
+      <div class="infos">
+        <h2>Tissu wax</h2>
+        <p class="prix">7 500 F CFA / pièce</p>
+        <p class="vendeuse">Mariama · Tissus</p>
+      </div>
+    </article>
+
+    <article class="produit">
+      <img src="images/poivre.jpg" alt="Poivre de Sélim">
+      <div class="infos">
+        <h2>Poivre de Sélim</h2>
+        <p class="prix">500 F CFA / sachet</p>
+        <p class="vendeuse">Khady · Épices</p>
+      </div>
+    </article>
+
+    <article class="produit">
+      <img src="images/karite.jpg" alt="Beurre de karité">
+      <div class="infos">
+        <h2>Beurre de karité</h2>
+        <p class="prix">2 000 F CFA / pot</p>
+        <p class="vendeuse">Ndèye · Cosmétiques</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>Données fictives · Projet Orange Digital Center</footer>
+</body>
+</html>
