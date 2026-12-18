@@ -1,2 +1,1 @@
-// Adresse du catalogue : à remplacer après le déploiement (aucun secret ici)
-window.CONFIG = { catalogue: "A_REMPLACER" };
+﻿window.CONFIG = { catalogue: "https://nncykxqpwmalifnmocdibubsxe0cspro.lambda-url.us-east-1.on.aws/" };
