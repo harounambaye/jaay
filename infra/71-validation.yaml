@@ -1,0 +1,100 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Jaay palier 7 : page de validation"
+
+Parameters:
+  Origine:
+    Type: String
+    Description: Adresse https de la vitrine CloudFront, sans / final
+
+Resources:
+  Journaux:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-validation
+      RetentionInDays: 7
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-validation
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-validation
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Lire la photo deposee
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:aws:s3:::jaay-photos-${AWS::AccountId}/entrees/photos/*
+              # Ecrire la photo publiee
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:aws:s3:::jaay-photos-${AWS::AccountId}/photos/*
+              # Lire et mettre a jour un produit
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/jaay-produits
+              # Lister les brouillons et les signales
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/jaay-produits/index/statut-index
+              # Lire le code vendeuse
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jaay/code-vendeuse
+              # Ecrire ses journaux
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Journaux.Arn
+
+  Fonction:
+    Type: AWS::Lambda::Function
+    DependsOn: Journaux
+    Properties:
+      FunctionName: jaay-validation
+      Runtime: python3.13
+      Handler: app.handler
+      Role: !GetAtt Role.Arn
+      Code: ../lambdas/validation
+      Timeout: 15
+      Environment:
+        Variables:
+          TABLE: jaay-produits
+          BUCKET: !Sub jaay-photos-${AWS::AccountId}
+
+  Adresse:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Fonction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref Origine]
+        AllowMethods: [GET, PUT]
+        AllowHeaders: [content-type, x-code-vendeuse]
+
+  # Une URL publique demande ces deux autorisations
+  AutorisationUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fonction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationAppel:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fonction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Url:
+    Value: !GetAtt Adresse.FunctionUrl
