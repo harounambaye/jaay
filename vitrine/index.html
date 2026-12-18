@@ -1,0 +1,49 @@
+  <nav id="filtres" style="text-align:center; padding:12px"></nav>
+  <p id="message" style="text-align:center">Chargement du catalogue…</p>
+  <main id="produits"></main>
+
+  <script src="config.js"></script>
+  <script>
+    const RAYONS = { "fruits-legumes": "Fruits et légumes", "epices": "Épices",
+      "tissus": "Tissus", "artisanat": "Artisanat", "cosmetiques": "Cosmétiques" };
+    const zone = document.getElementById("produits");
+    const message = document.getElementById("message");
+    let produits = [];
+
+    // textContent : le texte n'est jamais lu comme du HTML
+    function ajouter(parent, balise, texte, classe) {
+      const element = document.createElement(balise);
+      element.textContent = texte;
+      if (classe) element.className = classe;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function afficher(rayon) {
+      zone.textContent = "";
+      const liste = produits.filter(p => !rayon || p.rayon === rayon);
+      message.textContent = liste.length ? "" : "Aucun produit pour le moment.";
+      for (const p of liste) {
+        const carte = ajouter(zone, "article", "", "produit");
+        if (p.photo_url) {
+          const image = ajouter(carte, "img", "");
+          image.loading = "lazy";
+          image.src = p.photo_url;
+          image.alt = p.produit || "Produit";
+        }
+        const infos = ajouter(carte, "div", "", "infos");
+        ajouter(infos, "h2", p.produit || "Produit");
+        ajouter(infos, "p", (p.prix ?? "?") + " F CFA / " + (p.unite || "pièce"), "prix");
+        ajouter(infos, "p", p.vendeuse + " · " + (RAYONS[p.rayon] || ""), "vendeuse");
+      }
+    }
+
+    for (const [id, nom] of [["", "Tous"], ...Object.entries(RAYONS)]) {
+      ajouter(document.getElementById("filtres"), "button", nom).onclick = () => afficher(id);
+    }
+
+    fetch(window.CONFIG.catalogue)
+      .then(reponse => { if (!reponse.ok) throw new Error(); return reponse.json(); })
+      .then(donnees => { produits = donnees.produits; afficher(""); })
+      .catch(() => { message.textContent = "Catalogue indisponible. Réessayez plus tard."; });
+  </script>
