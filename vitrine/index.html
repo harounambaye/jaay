@@ -1,13 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaay · Marché Tilène</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f0; color: #2b2118; }
+    header { background: #c2410c; color: white; padding: 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; }
+    main { display: grid; gap: 16px; padding: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    button { margin: 4px; padding: 8px 12px; border: 0; border-radius: 8px; background: #c2410c; color: white; }
+    .produit { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .produit img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .infos { padding: 10px; }
+    .infos h2 { margin: 0 0 4px; font-size: 1rem; }
+    .prix { font-weight: bold; color: #c2410c; }
+    .vendeuse { font-size: 0.85rem; color: #6b5e52; }
+    footer { text-align: center; font-size: 0.8rem; color: #6b5e52; padding: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jaay</h1>
+    <p>Les vendeuses du marché Tilène</p>
+  </header>
+
   <nav id="filtres" style="text-align:center; padding:12px"></nav>
   <p id="message" style="text-align:center">Chargement du catalogue…</p>
   <main id="produits"></main>
+
+  <section style="padding:16px; text-align:center">
+    <h2>Une question ?</h2>
+    <input id="question" maxlength="200" placeholder="Avez-vous du bissap ?" style="padding:10px; width:80%">
+    <button id="envoyer">Demander</button>
+    <p id="reponse"></p>
+    <main id="cites"></main>
+  </section>
+
+  <footer>Données fictives · Projet Orange Digital Center</footer>
 
   <script src="config.js"></script>
   <script>
     const RAYONS = { "fruits-legumes": "Fruits et légumes", "epices": "Épices",
       "tissus": "Tissus", "artisanat": "Artisanat", "cosmetiques": "Cosmétiques" };
-    const zone = document.getElementById("produits");
-    const message = document.getElementById("message");
+    const el = id => document.getElementById(id);
     let produits = [];
 
     // textContent : le texte n'est jamais lu comme du HTML
@@ -19,31 +56,54 @@
       return element;
     }
 
-    function afficher(rayon) {
-      zone.textContent = "";
-      const liste = produits.filter(p => !rayon || p.rayon === rayon);
-      message.textContent = liste.length ? "" : "Aucun produit pour le moment.";
-      for (const p of liste) {
-        const carte = ajouter(zone, "article", "", "produit");
-        if (p.photo_url) {
-          const image = ajouter(carte, "img", "");
-          image.loading = "lazy";
-          image.src = p.photo_url;
-          image.alt = p.produit || "Produit";
-        }
-        const infos = ajouter(carte, "div", "", "infos");
-        ajouter(infos, "h2", p.produit || "Produit");
-        ajouter(infos, "p", (p.prix ?? "?") + " F CFA / " + (p.unite || "pièce"), "prix");
-        ajouter(infos, "p", p.vendeuse + " · " + (RAYONS[p.rayon] || ""), "vendeuse");
+    function carte(zone, p) {
+      const bloc = ajouter(zone, "article", "", "produit");
+      if (p.photo_url) {
+        const image = ajouter(bloc, "img", "");
+        image.loading = "lazy";
+        image.src = p.photo_url;
+        image.alt = p.produit || "Produit";
       }
+      const infos = ajouter(bloc, "div", "", "infos");
+      ajouter(infos, "h2", p.produit || "Produit");
+      ajouter(infos, "p", (p.prix ?? "?") + " F CFA / " + (p.unite || "pièce"), "prix");
+      ajouter(infos, "p", (p.vendeuse || "") + " · " + (RAYONS[p.rayon] || ""), "vendeuse");
+    }
+
+    function afficher(rayon) {
+      el("produits").textContent = "";
+      const liste = produits.filter(p => !rayon || p.rayon === rayon);
+      el("message").textContent = liste.length ? "" : "Aucun produit pour le moment.";
+      liste.forEach(p => carte(el("produits"), p));
     }
 
     for (const [id, nom] of [["", "Tous"], ...Object.entries(RAYONS)]) {
-      ajouter(document.getElementById("filtres"), "button", nom).onclick = () => afficher(id);
+      ajouter(el("filtres"), "button", nom).onclick = () => afficher(id);
     }
 
     fetch(window.CONFIG.catalogue)
-      .then(reponse => { if (!reponse.ok) throw new Error(); return reponse.json(); })
-      .then(donnees => { produits = donnees.produits; afficher(""); })
-      .catch(() => { message.textContent = "Catalogue indisponible. Réessayez plus tard."; });
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(d => { produits = d.produits; afficher(""); })
+      .catch(() => { el("message").textContent = "Catalogue indisponible. Réessayez plus tard."; });
+
+    // Assistant : noms provisoires, à confirmer avec Harouna
+    el("envoyer").onclick = () => {
+      const question = el("question").value.trim();
+      if (!question) return;
+      el("reponse").textContent = "Recherche…";
+      el("cites").textContent = "";
+      fetch(window.CONFIG.assistant, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question })
+      })
+        .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+        .then(d => {
+          el("reponse").textContent = d.reponse;
+          (d.produits || []).forEach(p => carte(el("cites"), p));
+        })
+        .catch(() => { el("reponse").textContent = "Assistant indisponible."; });
+    };
   </script>
+</body>
+</html>
