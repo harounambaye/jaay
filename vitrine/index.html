@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaay · Marché Tilène</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f0; color: #2b2118; }
+    header { background: #c2410c; color: white; padding: 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; }
+    main { display: grid; gap: 16px; padding: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    button { margin: 4px; padding: 8px 12px; border: 0; border-radius: 8px; background: #c2410c; color: white; }
+    .produit { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .produit img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .infos { padding: 10px; }
+    .infos h2 { margin: 0 0 4px; font-size: 1rem; }
+    .prix { font-weight: bold; color: #c2410c; }
+    .vendeuse { font-size: 0.85rem; color: #6b5e52; }
+    footer { text-align: center; font-size: 0.8rem; color: #6b5e52; padding: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jaay</h1>
+    <p>Les vendeuses du marché Tilène</p>
+  </header>
+
+  <nav id="filtres" style="text-align:center; padding:12px"></nav>
+  <p id="message" style="text-align:center">Chargement du catalogue…</p>
+  <main id="produits"></main>
+
+  <footer>Données fictives · Projet Orange Digital Center</footer>
+
+  <script src="config.js"></script>
+  <script>
+    const RAYONS = { "fruits-legumes": "Fruits et légumes", "epices": "Épices",
+      "tissus": "Tissus", "artisanat": "Artisanat", "cosmetiques": "Cosmétiques" };
+    const el = id => document.getElementById(id);
+    let produits = [];
+
+    // textContent : le texte n'est jamais lu comme du HTML
+    function ajouter(parent, balise, texte, classe) {
+      const element = document.createElement(balise);
+      element.textContent = texte;
+      if (classe) element.className = classe;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function carte(zone, p) {
+      const bloc = ajouter(zone, "article", "", "produit");
+      if (p.photo_url) {
+        const image = ajouter(bloc, "img", "");
+        image.loading = "lazy";
+        image.src = p.photo_url;
+        image.alt = p.produit || "Produit";
+      }
+      const infos = ajouter(bloc, "div", "", "infos");
+      ajouter(infos, "h2", p.produit || "Produit");
+      ajouter(infos, "p", (p.prix ?? "?") + " F CFA / " + (p.unite || "pièce"), "prix");
+      ajouter(infos, "p", (p.vendeuse || "") + " · " + (RAYONS[p.rayon] || ""), "vendeuse");
+    }
+
+    function afficher(rayon) {
+      el("produits").textContent = "";
+      const liste = produits.filter(p => !rayon || p.rayon === rayon);
+      el("message").textContent = liste.length ? "" : "Aucun produit pour le moment.";
+      liste.forEach(p => carte(el("produits"), p));
+    }
+
+    for (const [id, nom] of [["", "Tous"], ...Object.entries(RAYONS)]) {
+      ajouter(el("filtres"), "button", nom).onclick = () => afficher(id);
+    }
+
+    fetch(window.CONFIG.catalogue)
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(d => { produits = d.produits; afficher(""); })
+      .catch(() => { el("message").textContent = "Catalogue indisponible. Réessayez plus tard."; });
+  </script>
+</body>
+</html>
