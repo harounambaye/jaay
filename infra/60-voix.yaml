@@ -1,0 +1,187 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Jaay, palier 6 (HA7). Chaque vocal déposé est transcrit par Transcribe en fr-FR,
+  puis le nom, le prix et l'unité complètent le brouillon du même identifiant.
+
+Parameters:
+  Vocabulaire:
+    Type: String
+    Default: jaay-marche
+    Description: >
+      Vocabulaire personnalisé de Transcribe (créé par Papa, PA6). S'il n'existe pas encore,
+      la transcription se fait sans lui. Vide pour le désactiver (mesure « sans vocabulaire »).
+
+Resources:
+
+  # ================================================================ Transcription
+  JournauxTranscription:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-transcription
+      RetentionInDays: 7
+
+  RoleTranscription:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-transcription-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-transcription-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : lancer nos tâches (nommées jaay.*) et les étiqueter Projet=jaay.
+              # Resource "*" : le lancement touche aussi le vocabulaire, une autre ressource ;
+              # ces deux actions ne permettent ni de lire ni d'effacer quoi que ce soit.
+              - Sid: LancerNosTaches
+                Effect: Allow
+                Action:
+                  - transcribe:StartTranscriptionJob
+                  - transcribe:TagResource
+                Resource: "*"
+              # Ligne 2 : Transcribe lit le vocal avec les droits de ce rôle, sous entrees/vocaux/ seulement.
+              - Sid: LireLesVocaux
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "arn:aws:s3:::jaay-photos-${AWS::AccountId}/entrees/vocaux/*"
+              # Ligne 3 : Transcribe écrit le résultat avec les droits de ce rôle, sous transcriptions/ seulement.
+              - Sid: EcrireLesTranscriptions
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "arn:aws:s3:::jaay-photos-${AWS::AccountId}/transcriptions/*"
+              # Ligne 4 : écrire ses journaux.
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt JournauxTranscription.Arn
+
+  FonctionTranscription:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxTranscription
+    Properties:
+      FunctionName: jaay-transcription
+      Description: Lance la transcription fr-FR de chaque vocal déposé.
+      Runtime: python3.13
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: ../lambdas/transcription
+      MemorySize: 128
+      Timeout: 15
+      Role: !GetAtt RoleTranscription.Arn
+      Environment:
+        Variables:
+          VOCABULAIRE: !Ref Vocabulaire
+
+  RegleVocalDepose:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: jaay-vocal-depose
+      Description: Un vocal arrive sous entrees/vocaux/
+      EventPattern:
+        source: [aws.s3]
+        detail-type: [Object Created]
+        detail:
+          bucket:
+            name: [!Sub "jaay-photos-${AWS::AccountId}"]
+          object:
+            key: [{prefix: entrees/vocaux/}]
+      Targets:
+        - Id: transcription
+          Arn: !GetAtt FonctionTranscription.Arn
+
+  AutorisationRegleVocal:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionTranscription
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt RegleVocalDepose.Arn
+
+  # ================================================================ Extraction
+  JournauxExtraction:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-extraction
+      RetentionInDays: 7
+
+  RoleExtraction:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-extraction-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-extraction-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : lire le texte transcrit, sous transcriptions/ seulement.
+              - Sid: LireLesTranscriptions
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "arn:aws:s3:::jaay-photos-${AWS::AccountId}/transcriptions/*"
+              # Ligne 2 : lire la raison d'un échec de transcription.
+              - Sid: LireUneTacheEchouee
+                Effect: Allow
+                Action: transcribe:GetTranscriptionJob
+                Resource: "*"
+              # Ligne 3 : compléter le brouillon. UpdateItem seulement : ni PutItem, ni DeleteItem.
+              - Sid: CompleterLeBrouillon
+                Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !ImportValue jaay-table-produits-arn
+              # Ligne 4 : écrire ses journaux.
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt JournauxExtraction.Arn
+
+  FonctionExtraction:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxExtraction
+    Properties:
+      FunctionName: jaay-extraction
+      Description: Extrait le nom, le prix et l'unité du texte transcrit.
+      Runtime: python3.13
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: ../lambdas/extraction
+      MemorySize: 128
+      Timeout: 15
+      Role: !GetAtt RoleExtraction.Arn
+      Environment:
+        Variables:
+          TABLE: !ImportValue jaay-table-produits
+          BUCKET: !Sub "jaay-photos-${AWS::AccountId}"
+
+  RegleTranscriptionFinie:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: jaay-transcription-finie
+      Description: Une tâche Transcribe jaay.* se termine, en succès ou en échec
+      EventPattern:
+        source: [aws.transcribe]
+        detail-type: [Transcribe Job State Change]
+        detail:
+          TranscriptionJobStatus: [COMPLETED, FAILED]
+          TranscriptionJobName: [{prefix: jaay.}]
+      Targets:
+        - Id: extraction
+          Arn: !GetAtt FonctionExtraction.Arn
+
+  AutorisationRegleTranscription:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionExtraction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt RegleTranscriptionFinie.Arn
