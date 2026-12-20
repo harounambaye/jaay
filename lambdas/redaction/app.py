@@ -19,6 +19,8 @@ TABLE = os.environ["TABLE"]
 MODELE_ID = os.environ["MODELE_ID"]
 GARDE_FOU_ID = os.environ["GARDE_FOU_ID"]
 GARDE_FOU_VERSION = os.environ["GARDE_FOU_VERSION"]
+# Région du modèle, réglable (incident 4) ; par défaut celle de la fonction.
+REGION_MODELE = os.environ.get("REGION_MODELE") or os.environ.get("AWS_REGION", "us-east-1")
 
 DESCRIPTION_MAX = 400   # caractères
 PHRASES_MAX = 3
@@ -37,7 +39,8 @@ journal = logging.getLogger()
 journal.setLevel(logging.INFO)
 
 table = boto3.resource("dynamodb").Table(TABLE)
-bedrock = boto3.client("bedrock-runtime")
+bedrock = boto3.client("bedrock-runtime", region_name=REGION_MODELE)   # le modèle
+garde_fou = boto3.client("bedrock-runtime")                             # le garde-fou, dans notre région
 
 
 def _valeur(attribut):
@@ -97,7 +100,7 @@ def rediger(fiche):
 
 def controler(description):
     """Passe la description au garde-fou : ni livraison, ni remise, rien hors du marché."""
-    resultat = bedrock.apply_guardrail(
+    resultat = garde_fou.apply_guardrail(
         guardrailIdentifier=GARDE_FOU_ID,
         guardrailVersion=GARDE_FOU_VERSION,
         source="OUTPUT",

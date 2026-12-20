@@ -15,6 +15,12 @@ Parameters:
     Type: String
     Default: amazon.nova-lite-v1:0
     Description: Modèle Bedrock, remplaçable sans toucher au code.
+  RegionModele:
+    Type: String
+    Default: us-east-1
+    Description: >
+      Région où le modèle est appelé, si son quota y est plus favorable (incident 4).
+      Tout le reste, garde-fou compris, reste en us-east-1.
 
 Resources:
 
@@ -99,11 +105,11 @@ Resources:
                 Resource: !Sub
                   - "${ArnTable}/index/statut-index"
                   - ArnTable: !ImportValue jaay-table-produits-arn
-              # Ligne 2 : appeler un seul modèle (Converse utilise ce droit).
+              # Ligne 2 : appeler un seul modèle, dans une seule région (Converse utilise ce droit).
               - Sid: AppelerLeModele
                 Effect: Allow
                 Action: bedrock:InvokeModel
-                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${ModeleId}"
+                Resource: !Sub "arn:aws:bedrock:${RegionModele}::foundation-model/${ModeleId}"
               # Ligne 3 : appliquer notre garde-fou, et aucun autre.
               - Sid: AppliquerLeGardeFou
                 Effect: Allow
@@ -139,6 +145,7 @@ Resources:
           TABLE: !ImportValue jaay-table-produits
           INDEX: statut-index
           MODELE_ID: !Ref ModeleId
+          REGION_MODELE: !Ref RegionModele
           GARDE_FOU_ID: !GetAtt GardeFou.GuardrailId
           GARDE_FOU_VERSION: !GetAtt VersionGardeFou.Version
           BASE_PHOTOS: !Ref BasePhotos
@@ -223,11 +230,11 @@ Resources:
                 Effect: Allow
                 Action: dynamodb:UpdateItem
                 Resource: !ImportValue jaay-table-produits-arn
-              # Ligne 4 : appeler un seul modèle.
+              # Ligne 4 : appeler un seul modèle, dans une seule région.
               - Sid: AppelerLeModele
                 Effect: Allow
                 Action: bedrock:InvokeModel
-                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${ModeleId}"
+                Resource: !Sub "arn:aws:bedrock:${RegionModele}::foundation-model/${ModeleId}"
               # Ligne 5 : contrôler la description avec notre garde-fou, et aucun autre.
               - Sid: AppliquerLeGardeFou
                 Effect: Allow
@@ -262,6 +269,7 @@ Resources:
         Variables:
           TABLE: !ImportValue jaay-table-produits
           MODELE_ID: !Ref ModeleId
+          REGION_MODELE: !Ref RegionModele
           GARDE_FOU_ID: !GetAtt GardeFou.GuardrailId
           GARDE_FOU_VERSION: !GetAtt VersionGardeFou.Version
       Tags:
