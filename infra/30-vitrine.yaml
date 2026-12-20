@@ -37,6 +37,29 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  # CloudFront ne sert index.html qu'à la racine. Cette fonction le fait aussi pour les dossiers :
+  # /vendeuse/ sert /vendeuse/index.html, et /vendeuse est redirigé vers /vendeuse/.
+  IndexDesDossiers:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: jaay-index-dossiers
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Sert index.html dans les sous-dossiers du site
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var requete = event.request;
+          var uri = requete.uri;
+          if (uri.endsWith('/')) {
+            requete.uri = uri + 'index.html';
+          } else if (uri.lastIndexOf('.') < uri.lastIndexOf('/')) {
+            return { statusCode: 301, statusDescription: 'Moved Permanently',
+                     headers: { location: { value: uri + '/' } } };
+          }
+          return requete;
+        }
+
   Distribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -56,6 +79,9 @@ Resources:
           TargetOriginId: site
           ViewerProtocolPolicy: redirect-to-https
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt IndexDesDossiers.FunctionMetadata.FunctionARN
         CacheBehaviors:
           - PathPattern: /photos/*
             TargetOriginId: photos
