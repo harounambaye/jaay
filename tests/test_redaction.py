@@ -120,11 +120,16 @@ class TestRedaction(unittest.TestCase):
                 self.assertEqual(bedrock.appels, [])
                 self.assertEqual(table.mises_a_jour, [])
 
-    def test_quota_bedrock_n_ecrit_rien_et_ne_plante_pas(self):
+    def test_quota_bedrock_description_de_secours_sans_invention(self):
         table = FausseTable()
         app = charger(FauxBedrock(quota=True), table)
-        self.assertEqual(app.handler({"Records": [record(**COMPLET)]}, None), {"quota": 1})
-        self.assertEqual(table.mises_a_jour, [])
+        fiche = {**COMPLET, "vendeuse": "awa"}
+        self.assertEqual(app.handler({"Records": [record(**fiche)]}, None), {"secours": 1})
+        maj = table.mises_a_jour[0]
+        texte = maj["ExpressionAttributeValues"][":d"]
+        self.assertEqual(texte, "Mangues de Casamance, au rayon Fruits et légumes du marché Tilène."
+                                " Proposé par Awa, vendeuse du marché.")
+        self.assertIn("attribute_not_exists(description)", maj["ConditionExpression"])
 
     def test_description_bloquee_par_le_garde_fou(self):
         table = FausseTable()

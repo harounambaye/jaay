@@ -22,6 +22,8 @@ from decimal import Decimal
 import boto3
 from boto3.dynamodb.conditions import Key
 
+import secours
+
 TABLE = os.environ["TABLE"]
 INDEX = os.environ.get("INDEX", "statut-index")
 MODELE_ID = os.environ["MODELE_ID"]
@@ -173,8 +175,12 @@ def handler(event, context):
     try:
         resultat = demander_au_modele(question, [_pour_le_modele(i) for i in publies])
     except bedrock.exceptions.ThrottlingException:
-        journal.warning(json.dumps({"evenement": "quota_bedrock"}))
-        return _reponse(503, {"erreur": "L'assistant est très demandé. Réessayez dans un instant."})
+        # Quota Bedrock épuisé : recherche simple dans le catalogue (secours.py), sans IA.
+        # La question a déjà passé le garde-fou ; la réponse ne cite que des fiches de la table.
+        reponse, trouves = secours.repondre(question, [_fiche(i) for i in publies])
+        reponse += " (Recherche simple : l'assistant IA est momentanément indisponible.)"
+        journal.warning(json.dumps({"evenement": "mode_secours", "trouves": len(trouves)}))
+        return _reponse(200, {"reponse": reponse, "produits": trouves, "bloque": False, "mode": "secours"})
 
     usage = resultat.get("usage", {})
     arret = resultat.get("stopReason")
