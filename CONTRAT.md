@@ -65,6 +65,7 @@ Les adresses de fonctions sont publiques. Le code vendeuse protège donc le dép
 | `infra/40-catalogue.yaml`, `60-voix.yaml`, `70-bedrock.yaml` | Harouna |
 | `lambdas/catalogue`, `depot`, `transcription`, `extraction`, `redaction`, `assistant` | Harouna |
 | `scripts/deployer.sh` | Harouna |
+| `tests/` (tests locaux des fonctions et page de test, hors vitrine) | Harouna |
 | `infra/20-ec2.yaml`, `30-vitrine.yaml`, `50-vision.yaml`, `71-validation.yaml` | Fatou |
 | `lambdas/vision` (sauf `rayons.json`), `lambdas/validation` | Fatou |
 | `vitrine/` | Fatou |
