@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Jaay, palier 7. Garde-fou Bedrock (HA8) et assistant des clients jaay-assistant (HA9).
-  La description des produits (jaay-redaction) sera ajoutée à ce lot par HA8.
+  Jaay, palier 7. Garde-fou Bedrock et description des brouillons jaay-redaction (HA8),
+  assistant des clients jaay-assistant (HA9).
 
 Parameters:
   OrigineAutorisee:
@@ -175,6 +175,124 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: "*"
       InvokedViaFunctionUrl: true
+
+  # ---------------------------------------------------------------- Description (HA8)
+  JournauxRedaction:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-redaction
+      RetentionInDays: 7
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  RoleRedaction:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-redaction-role
+      Description: Rôle de jaay-redaction, lecture du flux et écriture de la seule description.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-redaction-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : lire le flux de modifications de la table, qui déclenche la fonction.
+              - Sid: LireLeFlux
+                Effect: Allow
+                Action:
+                  - dynamodb:DescribeStream
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                Resource: !ImportValue jaay-table-produits-flux
+              # Ligne 2 : lister les flux, exigé par le déclencheur. Cette action ne vise aucune
+              # ressource précise (d'où "*") et ne donne que des noms, aucune donnée.
+              - Sid: ListerLesFlux
+                Effect: Allow
+                Action: dynamodb:ListStreams
+                Resource: "*"
+              # Ligne 3 : écrire la description. UpdateItem seulement, et le code pose une condition :
+              # brouillon sans description. Ni PutItem, ni DeleteItem, ni lecture de la table.
+              - Sid: EcrireLaDescription
+                Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !ImportValue jaay-table-produits-arn
+              # Ligne 4 : appeler un seul modèle.
+              - Sid: AppelerLeModele
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${ModeleId}"
+              # Ligne 5 : contrôler la description avec notre garde-fou, et aucun autre.
+              - Sid: AppliquerLeGardeFou
+                Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource: !GetAtt GardeFou.GuardrailArn
+              # Ligne 6 : écrire ses journaux (dont les jetons consommés, pour PA7).
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt JournauxRedaction.Arn
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  FonctionRedaction:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxRedaction
+    Properties:
+      FunctionName: jaay-redaction
+      Description: Rédige la description d'un brouillon complet, sans jamais le publier.
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: ../lambdas/redaction
+      MemorySize: 128
+      Timeout: 60
+      Role: !GetAtt RoleRedaction.Arn
+      Environment:
+        Variables:
+          TABLE: !ImportValue jaay-table-produits
+          MODELE_ID: !Ref ModeleId
+          GARDE_FOU_ID: !GetAtt GardeFou.GuardrailId
+          GARDE_FOU_VERSION: !GetAtt VersionGardeFou.Version
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  # Le filtre évite une boucle payante : seul un brouillon avec rayon et transcription,
+  # et sans description, réveille la fonction. Une fois la description écrite, la fiche
+  # ne passe plus le filtre. Les autres modifications ne coûtent aucun appel.
+  DeclencheurRedaction:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref FonctionRedaction
+      EventSourceArn: !ImportValue jaay-table-produits-flux
+      StartingPosition: LATEST
+      BatchSize: 10
+      MaximumBatchingWindowInSeconds: 2
+      MaximumRetryAttempts: 2           # Une erreur imprévue n'est pas rejouée sans fin.
+      BisectBatchOnFunctionError: true
+      FilterCriteria:
+        Filters:
+          - Pattern: >-
+              {"eventName": ["INSERT", "MODIFY"],
+               "dynamodb": {"NewImage": {
+                 "statut": {"S": ["brouillon"]},
+                 "rayon": {"S": [{"anything-but": [""]}]},
+                 "transcription": {"S": [{"anything-but": [""]}]},
+                 "description": {"S": [{"exists": false}]}}}}
+      Tags:
+        - Key: Projet
+          Value: jaay
 
 Outputs:
   UrlAssistant:
