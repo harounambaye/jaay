@@ -1,0 +1,9 @@
+{
+  "id": {"S": "test-mangue-002"},
+  "vendeuse": {"S": "fatim"},
+  "produit": {"S": "Mangues de Casamance"},
+  "prix": {"N": "1000"},
+  "unite": {"S": "kilo"},
+  "rayon": {"S": "fruits-legumes"},
+  "statut": {"S": "brouillon"}
+}

@@ -1,0 +1,10 @@
+{
+  "id": {"S": "test-bissap-001"},
+  "vendeuse": {"S": "awa"},
+  "produit": {"S": "Bissap séché"},
+  "prix": {"N": "1200"},
+  "unite": {"S": "sachet"},
+  "rayon": {"S": "epices"},
+  "description": {"S": "Fleurs d'hibiscus séchées au soleil, pour un jus rouge et parfumé. Un sachet donne environ deux litres."},
+  "statut": {"S": "publie"}
+}
