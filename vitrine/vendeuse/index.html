@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaay · Ajouter un produit</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; text-align: center; }
+    .gros { display: block; width: 100%; box-sizing: border-box; padding: 28px; margin: 12px 0;
+            font-size: 1.3rem; border: 0; border-radius: 12px; background: #c2410c; color: white; }
+    input[type=password], input[type=text] { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0; font-size: 1rem; }
+    img, audio { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Ajouter un produit</h1>
+  <input id="code" type="password" placeholder="Code vendeuse">
+  <input id="vendeuse" type="text" placeholder="Votre prénom (minuscules)">
+
+  <label class="gros">📷 Photo
+    <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  </label>
+  <img id="apercu" alt="">
+
+  <button class="gros" id="micro">🎤 Enregistrer</button>
+  <audio id="ecoute" controls hidden></audio>
+
+  <button class="gros" id="envoyer">Envoyer</button>
+  <p id="message"></p>
+
+  <script src="../config.js"></script>
+  <script>
+    const el = id => document.getElementById(id);
+    let photo = null, vocal = null, enregistreur = null;
+
+    // Réduit la photo et la convertit en JPEG (accepté par Rekognition)
+    el("photo").onchange = async () => {
+      const fichier = el("photo").files[0];
+      if (!fichier) return;
+      const image = await createImageBitmap(fichier);
+      const echelle = Math.min(1, 1280 / Math.max(image.width, image.height));
+      const toile = document.createElement("canvas");
+      toile.width = image.width * echelle;
+      toile.height = image.height * echelle;
+      toile.getContext("2d").drawImage(image, 0, 0, toile.width, toile.height);
+      toile.toBlob(blob => {
+        photo = blob;
+        el("apercu").src = URL.createObjectURL(blob);
+      }, "image/jpeg", 0.8);
+    };
+
+    // Un clic démarre, le suivant arrête ; on peut recommencer
+    el("micro").onclick = async () => {
+      if (enregistreur && enregistreur.state === "recording") return enregistreur.stop();
+      try {
+        const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const morceaux = [];
+        enregistreur = new MediaRecorder(flux);
+        enregistreur.ondataavailable = e => morceaux.push(e.data);
+        enregistreur.onstop = () => {
+          flux.getTracks().forEach(piste => piste.stop());
+          vocal = new Blob(morceaux, { type: enregistreur.mimeType });
+          el("ecoute").src = URL.createObjectURL(vocal);
+          el("ecoute").hidden = false;
+          el("micro").textContent = "🎤 Recommencer";
+        };
+        enregistreur.start();
+        el("micro").textContent = "⏹ Arrêter";
+      } catch (erreur) {
+        el("message").textContent = "Micro indisponible.";
+      }
+    };
+
+    // Android enregistre en webm, iPhone en mp4 : on le dit à la fonction de dépôt
+    function formatDuVocal() {
+      const type = (vocal.type || "").toLowerCase();
+      if (type.includes("mp4")) return "mp4";
+      if (type.includes("ogg")) return "ogg";
+      return "webm";
+    }
+
+    // Envoie un fichier avec l'autorisation reçue : les champs d'abord, le fichier en dernier
+    async function deposer(autorisation, fichier) {
+      const formulaire = new FormData();
+      Object.entries(autorisation.fields).forEach(([cle, valeur]) => formulaire.append(cle, valeur));
+      formulaire.append("file", fichier);
+      const reponse = await fetch(autorisation.url, { method: "POST", body: formulaire });
+      if (!reponse.ok) throw new Error("Le dépôt a échoué.");
+    }
+
+    el("envoyer").onclick = async () => {
+      const message = el("message");
+      const vendeuse = el("vendeuse").value.trim().toLowerCase();
+      if (!photo || !vocal || !vendeuse || !el("code").value) {
+        message.textContent = "Il faut le code, le prénom, une photo et un vocal.";
+        return;
+      }
+      message.textContent = "Envoi en cours…";
+      try {
+        const demande = await fetch(window.CONFIG.depot, {
+          method: "POST",
+          headers: { "x-code-vendeuse": el("code").value, "content-type": "application/json" },
+          body: JSON.stringify({ vendeuse, format_vocal: formatDuVocal() })
+        });
+        const donnees = await demande.json();
+        if (!demande.ok) throw new Error(donnees.erreur || "Demande refusée.");
+        await deposer(donnees.photo, photo);
+        await deposer(donnees.vocal, vocal);
+        message.textContent = "Envoyé ! Retrouvez votre produit dans la page de validation.";
+      } catch (erreur) {
+        message.textContent = erreur.message;
+      }
+    };
+  </script>
+</body>
+</html>

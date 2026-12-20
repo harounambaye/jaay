@@ -30,6 +30,14 @@
   <p id="message" style="text-align:center">Chargement du catalogue…</p>
   <main id="produits"></main>
 
+  <section style="padding:16px; text-align:center">
+    <h2>Une question ?</h2>
+    <input id="question" maxlength="200" placeholder="Avez-vous du bissap ?" style="padding:10px; width:80%">
+    <button id="envoyer">Demander</button>
+    <p id="reponse"></p>
+    <main id="cites"></main>
+  </section>
+
   <footer>Données fictives · Projet Orange Digital Center</footer>
 
   <script src="config.js"></script>
@@ -77,6 +85,25 @@
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(d => { produits = d.produits; afficher(""); })
       .catch(() => { el("message").textContent = "Catalogue indisponible. Réessayez plus tard."; });
+
+    // Assistant : noms provisoires, à confirmer avec Harouna
+    el("envoyer").onclick = () => {
+      const question = el("question").value.trim();
+      if (!question) return;
+      el("reponse").textContent = "Recherche…";
+      el("cites").textContent = "";
+      fetch(window.CONFIG.assistant, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question })
+      })
+        .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+        .then(d => {
+          el("reponse").textContent = d.reponse;
+          (d.produits || []).forEach(p => carte(el("cites"), p));
+        })
+        .catch(() => { el("reponse").textContent = "Assistant indisponible."; });
+    };
   </script>
 </body>
 </html>
