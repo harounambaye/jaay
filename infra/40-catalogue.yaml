@@ -1,0 +1,272 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Jaay, palier 4 (HA5). Table jaay-produits et fonction jaay-catalogue,
+  exposée par une URL, qui ne renvoie que les produits publiés.
+
+Parameters:
+  OrigineAutorisee:
+    Type: String
+    Default: "*"
+    Description: >
+      Origine autorisée à appeler la fonction depuis un navigateur (CORS).
+      "*" pendant les tests ; l'adresse https://xxxx.cloudfront.net une fois FA3 livré.
+  BasePhotos:
+    Type: String
+    Default: ""
+    Description: >
+      Adresse de la distribution CloudFront (https://xxxx.cloudfront.net), sans / final.
+      Vide tant que FA3 n'est pas livré : les produits sont alors renvoyés sans photo.
+
+Resources:
+
+  # ---------------------------------------------------------------- Table
+  TableProduits:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: jaay-produits
+      BillingMode: PAY_PER_REQUEST          # Facturé à la demande : rien à payer sans requête.
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: statut
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: statut-index           # Lire les seuls produits "publie" sans parcourir toute la table.
+          KeySchema:
+            - AttributeName: statut
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES  # Flux de modifications : il déclenchera jaay-redaction (HA8).
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  # ---------------------------------------------------------------- Journaux
+  JournauxCatalogue:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-catalogue
+      RetentionInDays: 7                    # Règle de l'équipe : 7 jours, pour limiter la facture.
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  # ---------------------------------------------------------------- Rôle
+  RoleCatalogue:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-catalogue-role
+      Description: Rôle d'exécution de jaay-catalogue, lecture seule de l'index des statuts.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com # Seul le service Lambda peut endosser ce rôle.
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-catalogue-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : lire les produits publiés par l'index des statuts.
+              # Query seulement : ni PutItem, ni UpdateItem, ni DeleteItem.
+              # Le rôle ne peut donc rien écrire dans la table.
+              - Sid: LireLIndexDesStatuts
+                Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub "${TableProduits.Arn}/index/statut-index"
+              # Ligne 2 : écrire ses propres journaux, et seulement dans son groupe.
+              # Le groupe est créé par ce modèle : pas besoin de logs:CreateLogGroup.
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${JournauxCatalogue.Arn}"
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  # ---------------------------------------------------------------- Fonction
+  FonctionCatalogue:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxCatalogue
+    Properties:
+      FunctionName: jaay-catalogue
+      Description: Renvoie en JSON les produits publiés du catalogue Jaay.
+      Runtime: python3.13
+      Architectures:
+        - arm64                             # Processeur Graviton : environ 20 % moins cher.
+      Handler: app.handler
+      Code: ../lambdas/catalogue            # Empaqueté et envoyé dans S3 par deployer.sh.
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt RoleCatalogue.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref TableProduits
+          INDEX: statut-index
+          BASE_PHOTOS: !Ref BasePhotos
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  UrlCatalogue:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt FonctionCatalogue.Arn
+      AuthType: NONE                        # Catalogue public : pas de connexion pour le lire.
+      Cors:
+        AllowOrigins:
+          - !Ref OrigineAutorisee
+        AllowMethods:
+          - GET
+        MaxAge: 300
+
+  # Depuis octobre 2025, une URL publique demande DEUX autorisations.
+  # S'il en manque une, l'URL répond 403.
+  AutorisationUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionCatalogue
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationInvocation:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionCatalogue
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true           # Autorisé seulement quand l'appel passe par l'URL.
+
+  # ================================================================ Dépôt (HA6)
+  JournauxDepot:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-depot
+      RetentionInDays: 7
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  RoleDepot:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-depot-role
+      Description: Rôle d'exécution de jaay-depot, écriture dans entrees/ et lecture du code vendeuse.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-depot-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : les autorisations présignées agissent avec les droits du rôle.
+              # PutObject sous entrees/ seulement : un dépôt ailleurs est refusé par S3.
+              - Sid: DeposerSousEntrees
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "arn:aws:s3:::jaay-photos-${AWS::AccountId}/entrees/*"
+              # Ligne 2 : lire le code vendeuse, ce paramètre et aucun autre.
+              # Chiffré par la clé gérée aws/ssm : pas de droit KMS à ajouter.
+              - Sid: LireLeCodeVendeuse
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jaay/code-vendeuse"
+              # Ligne 3 : écrire ses propres journaux.
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${JournauxDepot.Arn}"
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  FonctionDepot:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxDepot
+    Properties:
+      FunctionName: jaay-depot
+      Description: Vérifie le code vendeuse et délivre deux autorisations de dépôt dans entrees/.
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: ../lambdas/depot
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt RoleDepot.Arn
+      Environment:
+        Variables:
+          BUCKET: !Sub "jaay-photos-${AWS::AccountId}"
+          PARAMETRE_CODE: /jaay/code-vendeuse
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  UrlDepot:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt FonctionDepot.Arn
+      AuthType: NONE                        # Protégée par le code vendeuse, vérifié dans la fonction.
+      Cors:
+        AllowOrigins:
+          - !Ref OrigineAutorisee
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+          - x-code-vendeuse
+        MaxAge: 300
+
+  AutorisationUrlDepot:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionDepot
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationInvocationDepot:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionDepot
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  UrlDepot:
+    Description: Adresse de la fonction de dépôt (protégée par le code vendeuse)
+    Value: !GetAtt UrlDepot.FunctionUrl
+  UrlCatalogue:
+    Description: Adresse publique du catalogue
+    Value: !GetAtt UrlCatalogue.FunctionUrl
+  NomTable:
+    Value: !Ref TableProduits
+    Export:
+      Name: jaay-table-produits
+  ArnTable:
+    Value: !GetAtt TableProduits.Arn
+    Export:
+      Name: jaay-table-produits-arn
+  ArnFlux:
+    Description: Flux de modifications de la table, utilisé par HA8
+    Value: !GetAtt TableProduits.StreamArn
+    Export:
+      Name: jaay-table-produits-flux

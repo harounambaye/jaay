@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Jaay palier 5 : reconnaissance des photos"
+
+Resources:
+  Journaux:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-vision
+      RetentionInDays: 7
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-vision
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-vision
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Lire seulement les photos deposees
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:aws:s3:::jaay-photos-${AWS::AccountId}/entrees/photos/*
+              # Les deux analyses (Rekognition n'a pas d'ARN d'image)
+              - Effect: Allow
+                Action: [rekognition:DetectLabels, rekognition:DetectModerationLabels]
+                Resource: "*"
+              # Mettre a jour un produit, rien d'autre
+              - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/jaay-produits
+              # Ecrire ses propres journaux
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Journaux.Arn
+
+  Fonction:
+    Type: AWS::Lambda::Function
+    DependsOn: Journaux
+    Properties:
+      FunctionName: jaay-vision
+      Runtime: python3.13
+      Handler: app.handler
+      Role: !GetAtt Role.Arn
+      Code: ../lambdas/vision
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE: jaay-produits
+
+  Regle:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: jaay-vision
+      EventPattern:
+        source: [aws.s3]
+        detail-type: [Object Created]
+        detail:
+          bucket:
+            name: [!Sub "jaay-photos-${AWS::AccountId}"]
+          object:
+            key: [{prefix: entrees/photos/}]
+      Targets:
+        - Id: vision
+          Arn: !GetAtt Fonction.Arn
+
+  Autorisation:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fonction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Regle.Arn

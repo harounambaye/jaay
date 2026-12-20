@@ -33,7 +33,7 @@ COMPTE="$(aws sts get-caller-identity --query Account --output text)"
 ARTEFACTS="jaay-artefacts-$COMPTE"
 
 # 1. Le compartiment des artefacts, créé une seule fois.
-if ! aws s3api head-bucket --bucket "$ARTEFACTS" 2>/dev/null; then
+if ! aws s3api head-bucket --bucket "$ARTEFACTS" >/dev/null 2>&1; then
   echo "Création du compartiment $ARTEFACTS"
   aws s3api create-bucket --bucket "$ARTEFACTS" --region "$REGION" >/dev/null
   aws s3api put-public-access-block --bucket "$ARTEFACTS" \
