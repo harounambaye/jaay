@@ -78,6 +78,21 @@ def nettoyer(texte):
     return texte
 
 
+RAYONS = {"fruits-legumes": "Fruits et légumes", "epices": "Épices", "tissus": "Tissus",
+          "artisanat": "Artisanat", "cosmetiques": "Cosmétiques"}
+
+
+def description_secours(fiche):
+    """Sans IA : deux phrases faites seulement du nom, du rayon et de la vendeuse. Rien d'inventé."""
+    nom = str(fiche.get("produit") or "Produit").strip()
+    rayon = RAYONS.get(fiche.get("rayon"), fiche.get("rayon"))
+    vendeuse = str(fiche.get("vendeuse") or "").strip().capitalize()
+    texte = f"{nom}, au rayon {rayon} du marché Tilène."
+    if vendeuse:
+        texte += f" Proposé par {vendeuse}, vendeuse du marché."
+    return texte
+
+
 def rediger(fiche):
     donnees = {
         "nom": fiche.get("produit") or "non précisé",
@@ -130,9 +145,11 @@ def decrire(fiche):
     try:
         resultat = rediger(fiche)
     except bedrock.exceptions.ThrottlingException:
-        # Quota Bedrock atteint : pas de nouvel essai payant. La vendeuse écrira la description.
-        journal.warning(json.dumps({"evenement": "quota_bedrock", "id": identifiant}))
-        return "quota"
+        # Quota Bedrock atteint : pas de nouvel essai payant. Description de secours, faite
+        # uniquement des faits de la fiche ; la vendeuse la relit et la corrige avant de publier.
+        description = description_secours(fiche)
+        journal.warning(json.dumps({"evenement": "description_secours", "id": identifiant}))
+        return "secours" if enregistrer(identifiant, description) else "deja_traitee"
 
     usage = resultat.get("usage", {})
     texte = "".join(b.get("text", "") for b in resultat["output"]["message"]["content"])
