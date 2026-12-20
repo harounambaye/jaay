@@ -86,7 +86,7 @@
       .then(d => { produits = d.produits; afficher(""); })
       .catch(() => { el("message").textContent = "Catalogue indisponible. Réessayez plus tard."; });
 
-    // Assistant : noms provisoires, à confirmer avec Harouna
+    // Assistant : POST {question}, réponse {reponse, produits, bloque} (voir CONTRAT.md)
     el("envoyer").onclick = () => {
       const question = el("question").value.trim();
       if (!question) return;
@@ -97,12 +97,17 @@
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question })
       })
-        .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+        .then(async r => {
+          const d = await r.json().catch(() => ({}));
+          // En cas d'erreur, on montre le message de la fonction (« très demandé… ») s'il y en a un
+          if (!r.ok) throw { message: d.erreur };
+          return d;
+        })
         .then(d => {
           el("reponse").textContent = d.reponse;
           (d.produits || []).forEach(p => carte(el("cites"), p));
         })
-        .catch(() => { el("reponse").textContent = "Assistant indisponible."; });
+        .catch(e => { el("reponse").textContent = (e && e.message) || "Assistant indisponible."; });
     };
   </script>
 </body>

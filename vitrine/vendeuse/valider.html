@@ -53,6 +53,12 @@
         image.alt = "Photo du produit";
         bloc.appendChild(image);
       }
+      // Ce que Transcribe a compris du vocal : aide la vendeuse à corriger le nom ou le prix
+      const entendu = document.createElement("p");
+      entendu.textContent = p.transcription
+        ? "Vous avez dit : « " + p.transcription + " »"
+        : "Vocal pas encore transcrit.";
+      bloc.appendChild(entendu);
       const nom = champ(bloc, "input", p.produit, "Nom");
       const prix = champ(bloc, "input", p.prix, "Prix en F CFA");
       prix.type = "number";
