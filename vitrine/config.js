@@ -1,1 +1,1 @@
-﻿window.CONFIG = { catalogue: "A_REMPLACER", validation: "A_REMPLACER", assistant: "A_REMPLACER" };
+﻿window.CONFIG = { catalogue: "https://nncykxqpwmalifnmocdibubsxe0cspro.lambda-url.us-east-1.on.aws/", depot: "https://il2ysmubbdtsw6gi4k4efiy7qy0ifaki.lambda-url.us-east-1.on.aws/", validation: "https://gu2cufkc7pblivlli5p5zfrj5q0gbbne.lambda-url.us-east-1.on.aws/", assistant: "https://awcw7pn6pmxpwf6syxhfldcxay0oneef.lambda-url.us-east-1.on.aws/" };
