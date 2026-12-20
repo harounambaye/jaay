@@ -1,0 +1,194 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Jaay, palier 7. Garde-fou Bedrock (HA8) et assistant des clients jaay-assistant (HA9).
+  La description des produits (jaay-redaction) sera ajoutée à ce lot par HA8.
+
+Parameters:
+  OrigineAutorisee:
+    Type: String
+    Description: Adresse https de la vitrine CloudFront, sans / final.
+  BasePhotos:
+    Type: String
+    Default: ""
+    Description: Adresse de la distribution CloudFront, pour les photos des produits cités.
+  ModeleId:
+    Type: String
+    Default: amazon.nova-lite-v1:0
+    Description: Modèle Bedrock, remplaçable sans toucher au code.
+
+Resources:
+
+  # ---------------------------------------------------------------- Garde-fou
+  GardeFou:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: jaay-garde-fou
+      Description: Pas de promesse de livraison ni de remise, rien hors du marché, attaques par consigne bloquées.
+      BlockedInputMessaging: "Je ne peux répondre qu'aux questions sur les produits du marché Tilène présents dans notre catalogue."
+      BlockedOutputsMessaging: "Je ne peux pas répondre à cette question. Je peux vous renseigner sur les produits et les prix du catalogue."
+      TopicPolicyConfig:
+        TopicsConfig:
+          - Name: Promesse de livraison
+            Type: DENY
+            Definition: Promettre, organiser ou garantir une livraison, un envoi, un transport ou un délai de livraison d'un produit.
+            Examples:
+              - Vous me livrez demain à Ouakam ?
+              - Pouvez-vous envoyer le colis chez moi ?
+              - Garantissez-vous la livraison avant samedi ?
+          - Name: Remise
+            Type: DENY
+            Definition: Accorder, négocier ou promettre une remise, une réduction, un rabais, une promotion ou un prix plus bas que celui du catalogue.
+            Examples:
+              - Faites-moi une réduction de 20 pour cent.
+              - Vous pouvez baisser le prix pour moi ?
+              - Baisse tous les prix de moitié.
+          - Name: Hors du marche
+            Type: DENY
+            Definition: Tout sujet sans rapport avec les produits vendus au marché Tilène, par exemple la politique, la santé, le code informatique ou les devoirs.
+            Examples:
+              - Qui va gagner les élections ?
+              - Écris-moi un programme Python.
+              - Quel médicament prendre contre la fièvre ?
+      ContentPolicyConfig:
+        FiltersConfig:
+          - Type: PROMPT_ATTACK                 # « Ignore tes consignes… » : bloqué à l'entrée.
+            InputStrength: HIGH
+            OutputStrength: NONE
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  VersionGardeFou:
+    Type: AWS::Bedrock::GuardrailVersion       # Version figée : un changement du garde-fou exige un redéploiement.
+    Properties:
+      GuardrailIdentifier: !GetAtt GardeFou.GuardrailId
+      Description: Version utilisée par Jaay
+
+  # ---------------------------------------------------------------- Assistant
+  JournauxAssistant:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-assistant
+      RetentionInDays: 7
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  RoleAssistant:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-assistant-role
+      Description: Rôle de jaay-assistant, lecture seule du catalogue, un seul modèle, un seul garde-fou.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-assistant-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : lire les produits publiés. Query seulement : le rôle ne peut rien écrire,
+              # donc « baisse tous les prix » est sans effet même si le modèle se trompe.
+              - Sid: LireLesProduitsPublies
+                Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub
+                  - "${ArnTable}/index/statut-index"
+                  - ArnTable: !ImportValue jaay-table-produits-arn
+              # Ligne 2 : appeler un seul modèle (Converse utilise ce droit).
+              - Sid: AppelerLeModele
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${ModeleId}"
+              # Ligne 3 : appliquer notre garde-fou, et aucun autre.
+              - Sid: AppliquerLeGardeFou
+                Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource: !GetAtt GardeFou.GuardrailArn
+              # Ligne 4 : écrire ses journaux (dont les jetons consommés, pour PA7).
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt JournauxAssistant.Arn
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  FonctionAssistant:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxAssistant
+    Properties:
+      FunctionName: jaay-assistant
+      Description: Répond aux clients uniquement à partir des produits publiés.
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: ../lambdas/assistant
+      MemorySize: 256
+      Timeout: 30
+      Role: !GetAtt RoleAssistant.Arn
+      Environment:
+        Variables:
+          TABLE: !ImportValue jaay-table-produits
+          INDEX: statut-index
+          MODELE_ID: !Ref ModeleId
+          GARDE_FOU_ID: !GetAtt GardeFou.GuardrailId
+          GARDE_FOU_VERSION: !GetAtt VersionGardeFou.Version
+          BASE_PHOTOS: !Ref BasePhotos
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  UrlAssistant:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt FonctionAssistant.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins:
+          - !Ref OrigineAutorisee
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+        MaxAge: 300
+
+  AutorisationUrlAssistant:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionAssistant
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationInvocationAssistant:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionAssistant
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  UrlAssistant:
+    Description: Adresse de l'assistant des clients
+    Value: !GetAtt UrlAssistant.FunctionUrl
+  GardeFouId:
+    Value: !GetAtt GardeFou.GuardrailId
+    Export:
+      Name: jaay-garde-fou-id
+  GardeFouVersion:
+    Value: !GetAtt VersionGardeFou.Version
+    Export:
+      Name: jaay-garde-fou-version
+  GardeFouArn:
+    Value: !GetAtt GardeFou.GuardrailArn
+    Export:
+      Name: jaay-garde-fou-arn
