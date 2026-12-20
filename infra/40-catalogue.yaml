@@ -147,7 +147,113 @@ Resources:
       Principal: "*"
       InvokedViaFunctionUrl: true           # Autorisé seulement quand l'appel passe par l'URL.
 
+  # ================================================================ Dépôt (HA6)
+  JournauxDepot:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-depot
+      RetentionInDays: 7
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  RoleDepot:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-depot-role
+      Description: Rôle d'exécution de jaay-depot, écriture dans entrees/ et lecture du code vendeuse.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-depot-droits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Ligne 1 : les autorisations présignées agissent avec les droits du rôle.
+              # PutObject sous entrees/ seulement : un dépôt ailleurs est refusé par S3.
+              - Sid: DeposerSousEntrees
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "arn:aws:s3:::jaay-photos-${AWS::AccountId}/entrees/*"
+              # Ligne 2 : lire le code vendeuse, ce paramètre et aucun autre.
+              # Chiffré par la clé gérée aws/ssm : pas de droit KMS à ajouter.
+              - Sid: LireLeCodeVendeuse
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jaay/code-vendeuse"
+              # Ligne 3 : écrire ses propres journaux.
+              - Sid: EcrireSesJournaux
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${JournauxDepot.Arn}"
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  FonctionDepot:
+    Type: AWS::Lambda::Function
+    DependsOn: JournauxDepot
+    Properties:
+      FunctionName: jaay-depot
+      Description: Vérifie le code vendeuse et délivre deux autorisations de dépôt dans entrees/.
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: ../lambdas/depot
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt RoleDepot.Arn
+      Environment:
+        Variables:
+          BUCKET: !Sub "jaay-photos-${AWS::AccountId}"
+          PARAMETRE_CODE: /jaay/code-vendeuse
+      Tags:
+        - Key: Projet
+          Value: jaay
+
+  UrlDepot:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt FonctionDepot.Arn
+      AuthType: NONE                        # Protégée par le code vendeuse, vérifié dans la fonction.
+      Cors:
+        AllowOrigins:
+          - !Ref OrigineAutorisee
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+          - x-code-vendeuse
+        MaxAge: 300
+
+  AutorisationUrlDepot:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionDepot
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationInvocationDepot:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FonctionDepot
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
 Outputs:
+  UrlDepot:
+    Description: Adresse de la fonction de dépôt (protégée par le code vendeuse)
+    Value: !GetAtt UrlDepot.FunctionUrl
   UrlCatalogue:
     Description: Adresse publique du catalogue
     Value: !GetAtt UrlCatalogue.FunctionUrl

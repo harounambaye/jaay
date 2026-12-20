@@ -55,6 +55,8 @@ Les cinq rayons : `fruits-legumes`, `epices`, `tissus`, `artisanat`, `cosmetique
 | `jaay-validation` | `GET` et `PUT` avec le code vendeuse | Brouillons, puis produit publié | Fatou |
 | `jaay-assistant` | `POST` avec la question | Réponse et produits cités | Harouna |
 
+**Appel de `jaay-depot`.** `POST`, en-têtes `content-type: application/json` et `x-code-vendeuse: <code>`, corps `{"vendeuse": "awa", "format_vocal": "webm"}`. Le nom de vendeuse s'écrit en minuscules, chiffres et tirets. Formats de vocal acceptés : `webm` (Android), `mp4` ou `m4a` (iPhone), `ogg`, `mp3`, `wav`. Réponse : `{"id", "expire_dans", "photo": {"url", "fields"}, "vocal": {"url", "fields"}}`. Pour chaque fichier, la page envoie un formulaire `POST` vers `url`, avec tous les `fields`, puis le fichier dans un dernier champ `file`. La photo doit être un JPEG. Chaque autorisation est valable 5 minutes, pour 5 Mo au plus.
+
 Les adresses de fonctions sont publiques. Le code vendeuse protège donc le dépôt et la validation. Il est rangé dans SSM Parameter Store sous `/jaay/code-vendeuse`, jamais dans Git.
 
 ## Qui possède quels fichiers
