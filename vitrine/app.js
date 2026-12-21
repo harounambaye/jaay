@@ -85,6 +85,42 @@
     return null;
   };
 
+  // Photo convertie en JPEG de 1 280 px au plus avant l'envoi : Rekognition n'accepte que JPEG et PNG,
+  // et l'autorisation de dépôt refuse les fichiers de plus de 5 Mo.
+  async function lireImage(fichier) {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(fichier, { imageOrientation: "from-image" }); } catch (e) { /* essai suivant */ }
+    }
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function compresser(fichier, cote = 1280, qualite = 0.82) {
+    const image = await lireImage(fichier);
+    const largeur = image.naturalWidth || image.width;
+    const hauteur = image.naturalHeight || image.height;
+    if (!largeur || !hauteur) throw new Error("Image vide.");
+    const echelle = Math.min(1, cote / Math.max(largeur, hauteur));
+    const toile = document.createElement("canvas");
+    toile.width = Math.round(largeur * echelle);
+    toile.height = Math.round(hauteur * echelle);
+    const ctx = toile.getContext("2d");
+    ctx.fillStyle = "#fff";                       // un PNG transparent devient blanc, pas noir
+    ctx.fillRect(0, 0, toile.width, toile.height);
+    ctx.drawImage(image, 0, 0, toile.width, toile.height);
+    if (image.close) image.close();
+    const jpeg = await new Promise(ok => toile.toBlob(ok, "image/jpeg", qualite));
+    if (!jpeg) throw new Error("Conversion en JPEG impossible.");
+    return jpeg;
+  }
+
   function toast(texte, erreur) {
     const t = h("div", { class: "toast" + (erreur ? " erreur" : "") }, texte);
     document.getElementById("toasts").append(t);
