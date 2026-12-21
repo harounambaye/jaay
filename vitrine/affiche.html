@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaay · Affiche</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f0; color: #2b2118;
+           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { max-width: 210mm; min-height: 297mm; margin: 0 auto; display: flex; flex-direction: column;
+            background: #faf6f0; }
+    header { background: linear-gradient(135deg, #c2410c, #7c2d12); color: white; text-align: center;
+             padding: 48px 24px 88px; }
+    header h1 { margin: 0; font-size: 72px; letter-spacing: 2px; }
+    header p { margin: 8px 0 0; font-size: 22px; opacity: .95; }
+    .carte { position: relative; margin: -64px auto 0; background: white; border-radius: 28px;
+             padding: 28px; box-shadow: 0 12px 40px rgba(124,45,18,.25); width: min(80%, 380px); }
+    .carte svg { display: block; width: 100%; height: auto; }
+    .logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 22%; aspect-ratio: 1; border-radius: 22%; background: #c2410c; color: white;
+            display: grid; place-items: center; font-weight: 800; font-size: clamp(24px, 6vw, 44px);
+            border: 6px solid white; }
+    .appel { text-align: center; font-size: 26px; font-weight: 700; margin: 28px 16px 8px; }
+    .adresse { text-align: center; color: #6b5e52; font-size: 15px; word-break: break-all; margin: 0 16px; }
+    .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 32px 24px; }
+    .deux div { background: white; border-radius: 16px; padding: 18px; border-top: 6px solid #c2410c; }
+    .deux h2 { margin: 0 0 8px; font-size: 20px; color: #7c2d12; }
+    .deux p { margin: 0; line-height: 1.45; }
+    footer { margin-top: auto; text-align: center; font-size: 13px; color: #6b5e52; padding: 20px; }
+    .imprimer { display: block; margin: 0 auto 24px; padding: 12px 24px; border: 0; border-radius: 999px;
+                background: #c2410c; color: white; font-size: 16px; cursor: pointer; }
+    @media print { .imprimer { display: none; } }
+    @media (max-width: 520px) {
+      header h1 { font-size: 52px; }
+      header p { font-size: 18px; }
+      .deux { grid-template-columns: 1fr; margin: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Jaay</h1>
+      <p>Le marché Tilène, dans votre poche</p>
+    </header>
+    <div class="carte">
+      <svg viewBox="0 0 390 390" class="segno"><g transform="scale(10)"><path class="qrline" stroke="#c2410c" d="M1 1.5h7m23 0h7m-37 1h1m5 0h1m23 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m23 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m23 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m23 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m23 0h1m5 0h1m-37 1h7m23 0h7m-9 22h5m-5 1h1m3 0h1m-33 1h7m21 0h1m1 0h1m1 0h1m-33 1h1m5 0h1m21 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m21 0h5m-33 1h1m1 0h3m1 0h1m-7 1h1m1 0h3m1 0h1m-7 1h1m5 0h1m-7 1h7"/><path class="qrline" stroke="#7c2d12" d="M9 1.5h1m1 0h1m2 0h2m1 0h1m1 0h1m4 0h1m4 0h1m-21 1h2m3 0h2m1 0h1m3 0h1m2 0h1m1 0h3m-20 1h2m2 0h1m3 0h3m1 0h2m5 0h2m-20 1h1m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h4m-18 1h1m1 0h2m1 0h3m1 0h1m3 0h2m1 0h1m-19 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h2m-21 1h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-21 1h3m1 0h1m1 0h1m2 0h6m3 0h1m1 0h1m-27 1h3m1 0h1m1 0h2m1 0h2m2 0h5m1 0h4m4 0h3m2 0h3m-30 1h1m1 0h2m1 0h4m1 0h1m1 0h1m5 0h4m5 0h1m-35 1h1m1 0h1m1 0h4m2 0h5m4 0h2m1 0h5m3 0h1m2 0h2m1 0h1m-37 1h1m2 0h3m4 0h1m1 0h1m4 0h1m3 0h1m1 0h1m2 0h1m1 0h1m1 0h2m4 0h1m-37 1h2m4 0h2m2 0h2m3 0h1m2 0h3m3 0h3m2 0h2m1 0h4m-35 1h4m2 0h1m3 0h3m2 0h2m2 0h3m1 0h1m3 0h2m1 0h1m1 0h3m-36 1h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m3 0h1m2 0h1m-36 1h2m5 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h1m2 0h3m2 0h2m-33 1h3m1 0h1m1 0h1m3 0h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h7m1 0h1m1 0h1m-35 1h2m5 0h1m2 0h2m3 0h1m1 0h2m1 0h2m1 0h1m5 0h1m1 0h1m-30 1h3m1 0h1m2 0h1m1 0h3m2 0h1m2 0h2m2 0h3m1 0h1m1 0h1m1 0h1m3 0h2m-36 1h2m1 0h1m2 0h1m2 0h4m1 0h3m2 0h2m1 0h2m3 0h2m1 0h1m-32 1h5m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h4m1 0h3m-36 1h1m1 0h1m1 0h1m3 0h4m1 0h2m1 0h1m1 0h4m2 0h1m3 0h1m1 0h1m2 0h1m-35 1h2m2 0h4m1 0h1m3 0h1m3 0h7m1 0h3m1 0h1m3 0h2m1 0h1m-35 1h4m3 0h3m1 0h1m1 0h2m3 0h3m1 0h2m3 0h1m1 0h1m4 0h1m-36 1h2m1 0h4m1 0h1m2 0h2m2 0h1m1 0h5m1 0h1m1 0h1m3 0h7m-37 1h2m3 0h1m3 0h1m1 0h2m1 0h2m1 0h4m6 0h1m2 0h2m2 0h1m-35 1h1m1 0h3m1 0h4m1 0h1m2 0h1m1 0h3m1 0h2m1 0h2m1 0h2m2 0h2m1 0h4m-37 1h1m2 0h3m2 0h4m2 0h1m1 0h2m1 0h1m1 0h3m3 0h1m1 0h1m1 0h1m3 0h1m-36 1h1m1 0h2m2 0h4m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m5 0h2m1 0h1m-29 1h3m1 0h2m1 0h1m5 0h1m1 0h1m1 0h3m-19 1h2m1 0h1m2 0h3m2 0h2m2 0h1m1 0h1m6 0h1m1 0h2m-28 1h1m1 0h2m3 0h2m2 0h2m1 0h1m-16 1h1m1 0h1m1 0h1m1 0h1m3 0h1m3 0h2m1 0h1m1 0h1m6 0h1m1 0h1m-29 1h1m1 0h1m1 0h1m1 0h1m3 0h1m5 0h3m3 0h1m1 0h3m-27 1h1m2 0h1m3 0h1m2 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h2m1 0h1m-28 1h3m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h3m1 0h3m3 0h1m-27 1h2m1 0h5m1 0h3m2 0h3m2 0h2m2 0h4"/><path class="qrline" stroke="#fff" d="M0 0.5h39m-39 1h1m7 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h4m1 0h4m1 0h1m7 0h1m-39 1h1m1 0h5m1 0h1m2 0h3m2 0h1m1 0h3m1 0h2m1 0h1m3 0h2m1 0h5m1 0h1m-39 1h1m1 0h1m3 0h1m1 0h1m2 0h2m1 0h3m3 0h1m2 0h5m2 0h1m1 0h1m3 0h1m1 0h1m-39 1h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m4 0h2m1 0h1m3 0h1m1 0h1m-39 1h1m1 0h1m3 0h1m1 0h3m1 0h1m2 0h1m3 0h1m1 0h3m2 0h1m1 0h3m1 0h1m3 0h1m1 0h1m-39 1h1m1 0h5m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h5m1 0h1m-39 1h1m7 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m7 0h1m-39 1h9m3 0h1m1 0h1m1 0h2m6 0h3m1 0h1m1 0h9m-39 1h3m3 0h1m1 0h1m2 0h1m2 0h2m5 0h1m4 0h4m3 0h2m3 0h1m-39 1h8m1 0h1m2 0h1m4 0h1m1 0h1m1 0h5m4 0h5m1 0h3m-39 1h1m1 0h1m1 0h1m4 0h2m5 0h4m2 0h1m5 0h3m1 0h2m2 0h1m1 0h1m-39 1h1m1 0h2m3 0h4m1 0h1m1 0h4m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m-39 1h1m2 0h4m2 0h2m2 0h3m1 0h2m3 0h3m3 0h2m2 0h1m4 0h2m-39 1h2m4 0h2m1 0h3m3 0h2m2 0h2m3 0h1m1 0h3m2 0h1m1 0h1m3 0h2m-39 1h1m1 0h2m2 0h1m1 0h2m1 0h2m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h2m1 0h1m-39 1h2m2 0h5m1 0h2m1 0h1m1 0h3m1 0h1m3 0h1m1 0h2m3 0h2m2 0h5m-39 1h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m2 0h1m7 0h1m1 0h1m1 0h3m-39 1h1m2 0h5m1 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h5m1 0h1m1 0h6m-39 1h3m3 0h1m1 0h2m1 0h1m3 0h2m1 0h2m2 0h2m3 0h1m1 0h1m1 0h1m1 0h3m2 0h1m-39 1h2m2 0h1m1 0h2m1 0h2m4 0h1m3 0h2m2 0h1m2 0h3m2 0h1m1 0h6m-39 1h1m5 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m4 0h1m4 0h1m3 0h1m-39 1h2m1 0h1m1 0h1m1 0h3m4 0h1m2 0h1m1 0h1m4 0h2m1 0h3m1 0h1m1 0h2m1 0h3m-39 1h1m2 0h2m4 0h1m1 0h3m1 0h3m7 0h1m3 0h1m1 0h3m2 0h1m1 0h1m-39 1h3m4 0h3m3 0h1m1 0h1m2 0h3m3 0h1m2 0h3m1 0h1m1 0h4m1 0h1m-39 1h2m2 0h1m4 0h1m1 0h2m2 0h2m1 0h1m5 0h1m1 0h1m1 0h3m7 0h1m-39 1h1m2 0h3m1 0h3m1 0h1m2 0h1m2 0h1m4 0h6m1 0h2m2 0h2m1 0h3m-39 1h1m1 0h1m3 0h1m4 0h1m1 0h2m1 0h1m3 0h1m2 0h1m2 0h1m2 0h2m2 0h1m4 0h1m-39 1h1m1 0h2m3 0h2m4 0h2m1 0h1m2 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h3m1 0h2m-39 1h1m1 0h1m2 0h2m4 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m8 0h1m1 0h1m-39 1h9m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1m4 0h3m1 0h5m-39 1h1m7 0h2m2 0h1m1 0h2m3 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m-39 1h1m1 0h5m1 0h2m1 0h1m2 0h3m2 0h2m2 0h1m1 0h4m1 0h3m1 0h5m-39 1h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h3m2 0h1m1 0h1m6 0h1m1 0h1m1 0h1m-39 1h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m3 0h3m-39 1h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m-39 1h1m1 0h5m1 0h2m3 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h1m3 0h1m3 0h3m1 0h1m-39 1h1m7 0h3m2 0h1m5 0h1m3 0h2m3 0h2m2 0h2m4 0h1m-39 1h39"/></g></svg>
+      <div class="logo">J</div>
+    </div>
+    <p class="appel">Scannez pour entrer au marché</p>
+    <p class="adresse">https://d2j5zenqf4gl3l.cloudfront.net/</p>
+    <section class="deux">
+      <div>
+        <h2>🛍️ Clients</h2>
+        <p>Parcourez les produits par rayon et posez vos questions à l'assistant.</p>
+      </div>
+      <div>
+        <h2>🧺 Vendeuses</h2>
+        <p>Touchez « Espace vendeuse » : une photo, un vocal, et votre produit est prêt à publier.</p>
+      </div>
+    </section>
+    <button class="imprimer" onclick="window.print()">Imprimer l'affiche</button>
+    <footer>Données fictives · Projet Cloud &amp; IA · Orange Digital Center</footer>
+  </div>
+</body>
+</html>

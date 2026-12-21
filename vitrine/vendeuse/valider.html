@@ -2,90 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jaay · Valider mes produits</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; }
-    article { border: 1px solid #ddd; border-radius: 12px; padding: 12px; margin: 12px 0; }
-    img { max-width: 100%; max-height: 220px; }
-    input, select, textarea, button { width: 100%; box-sizing: border-box; padding: 12px; margin: 4px 0; font-size: 1rem; }
-    button { background: #c2410c; color: white; border: 0; border-radius: 8px; }
-  </style>
+  <title>Jaay · Valider</title>
+  <!-- Ancienne adresse de la page de validation : tout est maintenant dans l'application, onglet « Valider ». -->
+  <meta http-equiv="refresh" content="0; url=../#/valider">
+  <script>location.replace("../#/valider");</script>
 </head>
-<body>
-  <h1>Valider mes produits</h1>
-  <input id="code" type="password" placeholder="Code vendeuse">
-  <button id="voir">Voir mes brouillons</button>
-  <p id="message"></p>
-  <div id="liste"></div>
-
-  <script src="../config.js"></script>
-  <script>
-    const el = id => document.getElementById(id);
-    const RAYONS = ["fruits-legumes", "epices", "tissus", "artisanat", "cosmetiques"];
-
-    function appeler(methode, corps) {
-      return fetch(window.CONFIG.validation, {
-        method: methode,
-        headers: { "x-code-vendeuse": el("code").value, "content-type": "application/json" },
-        body: corps ? JSON.stringify(corps) : undefined
-      }).then(async r => {
-        const donnees = await r.json();
-        if (!r.ok) throw new Error(donnees.erreur || "Erreur");
-        return donnees;
-      });
-    }
-
-    function champ(parent, balise, valeur, indication) {
-      const element = document.createElement(balise);
-      element.value = valeur ?? "";
-      element.placeholder = indication;
-      parent.appendChild(element);
-      return element;
-    }
-
-    function carte(p) {
-      const bloc = document.createElement("article");
-      el("liste").appendChild(bloc);
-      if (p.photo_url) {
-        const image = document.createElement("img");
-        image.src = p.photo_url;
-        image.alt = "Photo du produit";
-        bloc.appendChild(image);
-      }
-      // Ce que Transcribe a compris du vocal : aide la vendeuse à corriger le nom ou le prix
-      const entendu = document.createElement("p");
-      entendu.textContent = p.transcription
-        ? "Vous avez dit : « " + p.transcription + " »"
-        : "Vocal pas encore transcrit.";
-      bloc.appendChild(entendu);
-      const nom = champ(bloc, "input", p.produit, "Nom");
-      const prix = champ(bloc, "input", p.prix, "Prix en F CFA");
-      prix.type = "number";
-      const unite = champ(bloc, "input", p.unite, "Unité (kg, pièce…)");
-      const rayon = document.createElement("select");
-      for (const r of ["", ...RAYONS]) rayon.add(new Option(r || "Choisir un rayon", r));
-      rayon.value = p.rayon || "";
-      bloc.appendChild(rayon);
-      const description = champ(bloc, "textarea", p.description, "Description");
-      const bouton = document.createElement("button");
-      bouton.textContent = "Publier";
-      bloc.appendChild(bouton);
-      bouton.onclick = () => appeler("PUT", {
-          id: p.id, produit: nom.value, prix: Number(prix.value),
-          unite: unite.value, rayon: rayon.value, description: description.value
-        })
-        .then(() => { bloc.remove(); el("message").textContent = "Produit publié."; })
-        .catch(e => { el("message").textContent = e.message; });
-    }
-
-    el("voir").onclick = () => appeler("GET")
-      .then(d => {
-        el("liste").textContent = "";
-        el("message").textContent = d.produits.length ? "" : "Aucun brouillon.";
-        d.produits.forEach(carte);
-      })
-      .catch(e => { el("message").textContent = e.message; });
-  </script>
-</body>
+<body><a href="../#/valider">Ouvrir la validation</a></body>
 </html>
