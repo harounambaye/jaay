@@ -95,6 +95,19 @@ class TestCorrections(unittest.TestCase):
         self.assertEqual(resultat["produit"], "Mangue de Casamance")
         self.assertEqual(resultat["prix"], 1000)
 
+    def test_erreurs_de_la_mesure_pa6(self):
+        # Transcriptions réelles de docs/mesures-voix.md
+        cas = {
+            "Bisssap séchée, 1200 francs le sachet.": "Bissap séchée",
+            "Mango de Casamance 1 000 francs le kilo.": "Mangue de Casamance",
+            "mangangues de Casamance 1 000 francs le kilo.": "Mangues de Casamance",
+            "Pagax, 3 000 francs le mètre.": "Pagne wax",
+            "Gombe frais, 500 francs le tas.": "Gombo frais",
+        }
+        for texte, nom in cas.items():
+            with self.subTest(texte=texte):
+                self.assertEqual(extraire(texte)["produit"], nom)
+
     def test_seul_le_premier_mot_est_corrige(self):
         self.assertEqual(extraire("Bissap qui ne manque jamais, 500 francs le sachet")["produit"],
                          "Bissap qui ne manque jamais")

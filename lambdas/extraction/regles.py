@@ -41,7 +41,11 @@ FINS_INUTILES = {"à", "a", "au", "aux", "pour", "c'est", "cest", "est", "le", "
 
 # Confusions fréquentes de Transcribe sur les produits du marché (mesurées : « Mangues » devient
 # « Manque », même avec le vocabulaire jaay-marche, car « manque » est un mot français courant).
-CORRECTIONS = {"manque": "mangue", "manques": "mangues", "bissape": "bissap", "wacs": "wax"}
+# Les suivantes viennent de la mesure PA6 (docs/mesures-voix.md). Seul le premier mot du nom est
+# corrigé : « Bissap qui ne manque jamais » reste intact. La vendeuse relit tout à la validation.
+CORRECTIONS = {"manque": "mangue", "manques": "mangues", "mango": "mangue", "mangangues": "mangues",
+               "bissape": "bissap", "bisssap": "bissap", "wacs": "wax", "pagax": "pagne wax",
+               "gombe": "gombo"}
 # Noms propres qui gardent leur majuscule dans le nom du produit.
 NOMS_PROPRES = {"casamance": "Casamance", "tilène": "Tilène", "sandaga": "Sandaga", "médina": "Médina",
                 "colobane": "Colobane", "dakar": "Dakar", "thiès": "Thiès", "sélim": "Sélim"}
