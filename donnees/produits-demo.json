@@ -1,0 +1,25 @@
+{
+  "_note": "Produits fictifs de démonstration (PA3), chargés par scripts/semer.sh. Vendeuses fictives. Les photos viennent de donnees/photos-test/ (sources dans SOURCES.md) ; les photos sous licence CC BY-SA sont créditées dans la description.",
+  "produits": [
+    {"id": "demo-01", "produit": "Mangues de Casamance", "prix": 1000, "unite": "kilo", "rayon": "fruits-legumes", "vendeuse": "coumba", "photo": "mangues.jpg",
+     "description": "Mangues de Casamance cueillies à point, sucrées et juteuses. Idéales pour le jus ou le dessert."},
+    {"id": "demo-02", "produit": "Gombo frais", "prix": 500, "unite": "tas", "rayon": "fruits-legumes", "vendeuse": "coumba", "photo": "gombo.jpg",
+     "description": "Gombo frais du jour, tendre et bien vert. Parfait pour le soupou kandja."},
+    {"id": "demo-03", "produit": "Bissap séché", "prix": 1200, "unite": "sachet", "rayon": "epices", "vendeuse": "awa", "photo": "bissap.jpg",
+     "description": "Fleurs de bissap rouge séchées au soleil. De quoi préparer deux litres de jus bien parfumé."},
+    {"id": "demo-04", "produit": "Poivre de Sélim", "prix": 500, "unite": "sachet", "rayon": "epices", "vendeuse": "mariama", "photo": "poivre.jpg",
+     "description": "Le poivre de Sélim, ou djar, qui parfume le café Touba. Gousses entières, séchées au soleil."},
+    {"id": "demo-05", "produit": "Pagne wax", "prix": 3000, "unite": "mètre", "rayon": "tissus", "vendeuse": "aminata", "photo": "wax.jpg",
+     "description": "Wax aux couleurs vives, coton de bonne tenue. Parfait pour un boubou ou une tenue de cérémonie."},
+    {"id": "demo-06", "produit": "Chemise en wax", "prix": 7500, "unite": "pièce", "rayon": "tissus", "vendeuse": "aminata", "photo": "tissu-africain.jpg",
+     "description": "Chemise à manches longues cousue dans un wax imprimé. Photo : Dr. Schorsch, Wikimedia Commons, CC BY-SA 4.0."},
+    {"id": "demo-07", "produit": "Panier tressé", "prix": 4000, "unite": "pièce", "rayon": "artisanat", "vendeuse": "bineta", "photo": "panier.jpg",
+     "description": "Panier tressé à la main, solide et léger, pour le marché ou la maison. Photo : BalukuBrian, Wikimedia Commons, CC BY-SA 4.0."},
+    {"id": "demo-08", "produit": "Djembé", "prix": 25000, "unite": "pièce", "rayon": "artisanat", "vendeuse": "bineta", "photo": "djembe.jpg",
+     "description": "Djembé en bois sculpté, peau de chèvre tendue à la main. Photo : Bayelharriet, Wikimedia Commons, CC BY-SA 4.0."},
+    {"id": "demo-09", "produit": "Beurre de karité", "prix": 2500, "unite": "pièce", "rayon": "cosmetiques", "vendeuse": "khady", "photo": "karite.jpg",
+     "description": "Beurre de karité pur, travaillé à la main. Il nourrit la peau et les cheveux, sans parfum ajouté."},
+    {"id": "demo-10", "produit": "Savon noir", "prix": 1000, "unite": "pièce", "rayon": "cosmetiques", "vendeuse": "khady", "photo": "savon-noir.jpg",
+     "description": "Savon noir traditionnel, doux pour le visage et le corps. Photo : Ashley Pomeroy, Wikimedia Commons, CC BY-SA 4.0."}
+  ]
+}

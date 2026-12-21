@@ -32,3 +32,29 @@
 ## Limites
 - Le code vendeuse est à retaper à chaque visite : il n'est pas mémorisé sur le téléphone.
 - Un seul code est partagé par toutes les vendeuses ; la vendeuse se reconnaît à son prénom.
+## Catalogue de départ (PA3)
+
+`bash scripts/semer.sh` charge les 10 produits fictifs de `donnees/produits-demo.json` dans la table, avec leurs photos copiées dans `photos/`. Il y a 2 produits par rayon, avec des vendeuses fictives.
+- **Relancer le script ne crée aucun doublon.** Chaque produit a un identifiant fixe (`demo-01` à `demo-10`), et `put-item` remplace la fiche existante. Mesuré le 21/12 : 0 fiche `demo-` avant le premier passage, 10 après, et toujours 10 après le second.
+- **Les fiches passent par un fichier lu en UTF-8**, et non par la ligne de commande : c'est ce qui avait abîmé les accents plus haut (« sÃ©chÃ© »).
+- `bash scripts/semer.sh --retirer` enlève les 10 produits de démonstration et leurs photos, sans toucher aux autres fiches.
+
+## Ajouter un produit en direct, pour la preuve
+
+À lancer dans Git Bash, depuis la racine du dépôt. Le produit apparaît sur la vitrine au prochain rafraîchissement, sans aucun redéploiement :
+
+```bash
+mkdir -p .build
+cat > .build/direct.json <<'FIN'
+{"id":{"S":"direct-01"},"statut":{"S":"publie"},"produit":{"S":"Tomates fraîches"},"prix":{"N":"600"},"unite":{"S":"kilo"},"rayon":{"S":"fruits-legumes"},"vendeuse":{"S":"coumba"},"description":{"S":"Tomates du jour, bien mûres."}}
+FIN
+AWS_CLI_FILE_ENCODING=UTF-8 aws dynamodb put-item --table-name jaay-produits --region us-east-1 --item file://.build/direct.json
+```
+
+Pour l'enlever après la preuve :
+
+```bash
+aws dynamodb delete-item --table-name jaay-produits --region us-east-1 --key '{"id":{"S":"direct-01"}}'
+```
+
+Testé le 21/12 : « Tomates fraîches » est apparu dans la réponse du catalogue dès l'ajout, et a disparu après la suppression.
