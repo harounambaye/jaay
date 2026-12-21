@@ -5,6 +5,7 @@
  *   assistant  POST {question}               → {reponse, produits, bloque, mode?}
  *   depot      POST + x-code-vendeuse        → {id, photo, vocal} (autorisations de dépôt S3)
  *   validation GET / PUT + x-code-vendeuse   → brouillons, puis publication
+ *   coulisses  GET                           → activité des fonctions, lue dans CloudWatch
  *
  * Sécurité : tout texte venu des fonctions est posé avec textContent (jamais innerHTML),
  * et le code vendeuse ne reste qu'en mémoire, le temps de la visite.
@@ -847,8 +848,103 @@
     };
   }
 
+  // ----------------------------------------------------------------- vue : Coulisses
+  const ICONES_FONCTIONS = {
+    "jaay-depot": "🔑", "jaay-vision": "📷", "jaay-transcription": "🎙️", "jaay-extraction": "🔎",
+    "jaay-redaction": "✍️", "jaay-validation": "✅", "jaay-catalogue": "🛍️", "jaay-assistant": "💬",
+  };
+  const TABLEAU_CLOUDWATCH = "https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/jaay";
+
+  function depuis(iso) {
+    if (!iso) return "jamais";
+    const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (minutes < 5) return "à l'instant";
+    if (minutes < 60) return `il y a ${minutes} min`;
+    const heures = Math.round(minutes / 60);
+    return `il y a ${heures} h`;
+  }
+
+  function vueCoulisses() {
+    const tuiles = {
+      appels: h("b", {}, "–"), erreurs: h("b", {}, "–"), duree: h("b", {}, "–"), actives: h("b", {}, "–"),
+    };
+    const chiffres = h("div", { class: "chiffres chiffres-4" },
+      h("div", { class: "chiffre" }, tuiles.appels, h("span", {}, "appels en 24 h")),
+      h("div", { class: "chiffre" }, tuiles.erreurs, h("span", {}, "erreurs en 24 h")),
+      h("div", { class: "chiffre" }, tuiles.duree, h("span", {}, "durée moyenne")),
+      h("div", { class: "chiffre" }, tuiles.actives, h("span", {}, "fonctions actives (2 h)")));
+    const liste = h("div", { class: "fonctions" }, Array.from({ length: 4 }, () => h("div", { class: "squelette", style: "aspect-ratio:auto;height:74px" })));
+    const etat = h("p", { class: "aide coulisses-maj" }, "Lecture de CloudWatch…");
+    let precedent = null;
+    let minuteur = null;
+    let actif = true;
+
+    function ligne(f, i, nouveau) {
+      const max = Math.max(1, ...f.serie);
+      const recent = f.serie.slice(-2).some(n => n > 0);
+      const barres = h("div", { class: "etincelle", "aria-hidden": "true" },
+        f.serie.map(n => h("span", { class: n ? "plein" : "", style: `--h:${Math.max(6, Math.round((n / max) * 100))}%` })));
+      return h("div", { class: "fonction" + (nouveau ? " flash" : ""), style: `--i:${i}` },
+        h("span", { class: "fonction-ico" }, ICONES_FONCTIONS[f.nom] || "⚙️", recent ? h("i", { class: "pouls", title: "Active à l'instant" }) : null),
+        h("div", { class: "fonction-nom" }, h("b", {}, f.role), h("code", {}, f.nom)),
+        barres,
+        h("div", { class: "fonction-chiffres" },
+          h("span", { class: "etiquette etiquette-indigo" }, `${fmt(f.appels)} appel${f.appels > 1 ? "s" : ""}`),
+          h("span", { class: "etiquette " + (f.erreurs ? "etiquette-safran" : "etiquette-feuille") }, f.erreurs ? `⚠️ ${f.erreurs} erreur${f.erreurs > 1 ? "s" : ""}` : "✓ 0 erreur"),
+          h("span", { class: "aide" }, f.duree_ms != null ? `${fmt(f.duree_ms)} ms · ${depuis(f.dernier_appel)}` : depuis(f.dernier_appel))));
+    }
+
+    async function charger() {
+      try {
+        const d = await appeler(API.coulisses);
+        if (!actif) return;
+        const anciens = {};
+        (precedent ? precedent.fonctions : []).forEach(f => { anciens[f.nom] = f.appels; });
+        const nouveaux = precedent ? d.fonctions.filter(f => f.appels > (anciens[f.nom] || 0)) : [];
+        liste.replaceChildren(...d.fonctions.map((f, i) => ligne(f, i, nouveaux.includes(f))));
+        animerNombre(tuiles.appels, d.totaux.appels);
+        tuiles.erreurs.textContent = String(d.totaux.erreurs);
+        tuiles.erreurs.classList.toggle("alerte", d.totaux.erreurs > 0);
+        tuiles.duree.textContent = d.totaux.duree_ms != null ? `${fmt(d.totaux.duree_ms)} ms` : "–";
+        tuiles.actives.textContent = `${d.fonctions.filter(f => f.serie.some(n => n > 0)).length} / ${d.fonctions.length}`;
+        etat.textContent = `Données CloudWatch de ${new Date(d.maj).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · actualisation automatique toutes les 30 secondes`;
+        if (!precedent) {
+          Awa.dire(d.totaux.erreurs
+            ? `En 24 heures : ${d.totaux.appels} appels, et ${d.totaux.erreurs} erreur${d.totaux.erreurs > 1 ? "s" : ""} à regarder.`
+            : `Tout va bien : ${d.totaux.appels} appels en 24 heures, aucune erreur.`, { pendant: d.totaux.erreurs ? "reflexion" : "joie" });
+        } else if (nouveaux.length) {
+          Awa.dire(`Ça bouge : ${nouveaux.map(f => f.role.toLowerCase()).join(", ")} !`, { pendant: "montre", voix: false });
+          Awa.allerVers(liste.querySelector(".flash"));
+        }
+        precedent = d;
+      } catch (e) {
+        if (!actif) return;
+        if (!precedent) liste.replaceChildren(vide("🛠️", e.message));
+        etat.textContent = "CloudWatch ne répond pas, nouvel essai dans 30 secondes.";
+      }
+      if (actif) minuteur = setTimeout(charger, 30000);
+    }
+
+    const noeud = h("div", {},
+      h("header", { class: "entete-vue" },
+        h("h1", {}, "Coulisses"),
+        h("p", {}, "Ce qui se passe dans AWS : chaque ligne est une fonction Lambda, dans l'ordre du voyage d'un produit. Les chiffres viennent de CloudWatch, gratuitement.")),
+      chiffres,
+      h("div", { class: "titre-section" }, h("h2", {}, "Le fil rouge en direct"), h("span", { class: "aide" }, "appels par tranche de 5 min, sur 2 h")),
+      liste,
+      etat,
+      h("p", { class: "aide" }, "Pour l'équipe : ", h("a", { href: TABLEAU_CLOUDWATCH, target: "_blank", rel: "noopener" }, "tableau de bord CloudWatch « jaay »"), " (connexion AWS demandée)."));
+    charger();
+
+    return {
+      noeud,
+      monte() { Awa.allerVers(chiffres); },
+      quitte() { actif = false; clearTimeout(minuteur); },
+    };
+  }
+
   // ----------------------------------------------------------------- navigation
-  const VUES = { "": vueMarche, assistant: vueAssistant, vendre: vueVendre, valider: vueValider };
+  const VUES = { "": vueMarche, assistant: vueAssistant, vendre: vueVendre, valider: vueValider, coulisses: vueCoulisses };
   let quitter = null;
 
   function naviguer() {

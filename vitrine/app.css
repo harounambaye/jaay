@@ -432,6 +432,38 @@ audio { width: 100%; margin-top: 6px; }
 .awa.bulle-a-droite .awa-bulle { right: auto; left: 30%; border-radius: 20px 20px 20px 6px; transform-origin: bottom left; }
 @media (max-width: 759px) { .awa-bulle { font-size: .88rem; } }
 
+/* ------------------------------------------------------------ coulisses (CloudWatch) */
+.chiffres-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 640px) { .chiffres-4 { grid-template-columns: repeat(2, 1fr); } }
+.chiffre b.alerte { color: var(--rouge); }
+.fonctions { display: grid; gap: 10px; }
+.fonction {
+  display: grid; grid-template-columns: 52px minmax(150px, 1.1fr) minmax(120px, 2fr) auto; align-items: center; gap: 16px;
+  padding: 12px 16px; background: var(--carte); border-radius: 18px; box-shadow: var(--ombre);
+  animation: monter .5s var(--doux) both; animation-delay: calc(var(--i, 0) * 45ms);
+}
+.fonction.flash { animation: flash 1.6s ease-out both; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .9), var(--ombre); background: var(--safran-clair); } 100% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), var(--ombre); background: var(--carte); } }
+.fonction-ico { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--fond-2); font-size: 1.5rem; }
+.pouls { position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--feuille); box-shadow: 0 0 0 0 rgba(21, 128, 61, .6); animation: pouls 1.6s infinite; }
+@keyframes pouls { 70% { box-shadow: 0 0 0 10px rgba(21, 128, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); } }
+.fonction-nom { display: grid; gap: 2px; min-width: 0; }
+.fonction-nom b { font: 750 1.02rem/1.2 var(--sans); }
+.fonction-nom code { font-size: .78rem; color: var(--encre-3); }
+.etincelle { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+.etincelle span { flex: 1; height: var(--h); min-height: 3px; border-radius: 3px 3px 1px 1px; background: #eadfce; transform-origin: bottom; animation: pousser .7s var(--ressort) both; }
+.etincelle span.plein { background: linear-gradient(var(--safran), var(--terre)); }
+@keyframes pousser { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.fonction-chiffres { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; max-width: 300px; }
+.coulisses-maj { margin-top: 14px; }
+@media (max-width: 759px) {
+  .fonction { grid-template-columns: 44px 1fr; gap: 10px 12px; }
+  .fonction-ico { width: 44px; height: 44px; font-size: 1.25rem; }
+  .etincelle, .fonction-chiffres { grid-column: 1 / -1; }
+  .fonction-chiffres { justify-content: flex-start; max-width: none; }
+  .nav a { padding: 7px 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .awa { transition: none; }

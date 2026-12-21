@@ -5,7 +5,7 @@
 #         bash scripts/nettoyer.sh --executer  # supprime pour de vrai
 #
 # Ordre :
-#  1. les piles CloudFormation, de la dernière à la première (71, 70, 60, 50, 40), qui emportent les fonctions,
+#  1. les piles CloudFormation, de la dernière à la première (80, 71, 70, 60, 50, 40), qui emportent les fonctions,
 #     les rôles, la table, le garde-fou et les journaux ;
 #  2. les compartiments site et photos, vidés version par version, puis la pile 30 (CloudFront et les deux
 #     compartiments) : un compartiment versionné qui garde d'anciennes versions ne peut pas être supprimé ;
@@ -82,7 +82,7 @@ $EXECUTER && echo "MODE EXÉCUTION : les ressources vont être supprimées." \
 echo "Compte $COMPTE, région $REGION"
 
 etape "1. Piles applicatives, de la dernière à la première"
-for pile in jaay-71-validation jaay-70-bedrock jaay-60-voix jaay-50-vision jaay-40-catalogue; do
+for pile in jaay-80-observabilite jaay-71-validation jaay-70-bedrock jaay-60-voix jaay-50-vision jaay-40-catalogue; do
   supprimer_pile "$pile"
 done
 
