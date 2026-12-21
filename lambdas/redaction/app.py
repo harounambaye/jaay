@@ -19,6 +19,8 @@ TABLE = os.environ["TABLE"]
 MODELE_ID = os.environ["MODELE_ID"]
 GARDE_FOU_ID = os.environ["GARDE_FOU_ID"]
 GARDE_FOU_VERSION = os.environ["GARDE_FOU_VERSION"]
+# Région du modèle, réglable (incident 4) ; par défaut celle de la fonction.
+REGION_MODELE = os.environ.get("REGION_MODELE") or os.environ.get("AWS_REGION", "us-east-1")
 
 DESCRIPTION_MAX = 400   # caractères
 PHRASES_MAX = 3
@@ -37,7 +39,8 @@ journal = logging.getLogger()
 journal.setLevel(logging.INFO)
 
 table = boto3.resource("dynamodb").Table(TABLE)
-bedrock = boto3.client("bedrock-runtime")
+bedrock = boto3.client("bedrock-runtime", region_name=REGION_MODELE)   # le modèle
+garde_fou = boto3.client("bedrock-runtime")                             # le garde-fou, dans notre région
 
 
 def _valeur(attribut):
@@ -75,6 +78,21 @@ def nettoyer(texte):
     return texte
 
 
+RAYONS = {"fruits-legumes": "Fruits et légumes", "epices": "Épices", "tissus": "Tissus",
+          "artisanat": "Artisanat", "cosmetiques": "Cosmétiques"}
+
+
+def description_secours(fiche):
+    """Sans IA : deux phrases faites seulement du nom, du rayon et de la vendeuse. Rien d'inventé."""
+    nom = str(fiche.get("produit") or "Produit").strip()
+    rayon = RAYONS.get(fiche.get("rayon"), fiche.get("rayon"))
+    vendeuse = str(fiche.get("vendeuse") or "").strip().capitalize()
+    texte = f"{nom}, au rayon {rayon} du marché Tilène."
+    if vendeuse:
+        texte += f" Proposé par {vendeuse}, vendeuse du marché."
+    return texte
+
+
 def rediger(fiche):
     donnees = {
         "nom": fiche.get("produit") or "non précisé",
@@ -97,7 +115,7 @@ def rediger(fiche):
 
 def controler(description):
     """Passe la description au garde-fou : ni livraison, ni remise, rien hors du marché."""
-    resultat = bedrock.apply_guardrail(
+    resultat = garde_fou.apply_guardrail(
         guardrailIdentifier=GARDE_FOU_ID,
         guardrailVersion=GARDE_FOU_VERSION,
         source="OUTPUT",
@@ -127,9 +145,11 @@ def decrire(fiche):
     try:
         resultat = rediger(fiche)
     except bedrock.exceptions.ThrottlingException:
-        # Quota Bedrock atteint : pas de nouvel essai payant. La vendeuse écrira la description.
-        journal.warning(json.dumps({"evenement": "quota_bedrock", "id": identifiant}))
-        return "quota"
+        # Quota Bedrock atteint : pas de nouvel essai payant. Description de secours, faite
+        # uniquement des faits de la fiche ; la vendeuse la relit et la corrige avant de publier.
+        description = description_secours(fiche)
+        journal.warning(json.dumps({"evenement": "description_secours", "id": identifiant}))
+        return "secours" if enregistrer(identifiant, description) else "deja_traitee"
 
     usage = resultat.get("usage", {})
     texte = "".join(b.get("text", "") for b in resultat["output"]["message"]["content"])
