@@ -1,0 +1,12 @@
+fichier,voix,langue,phrase,produit,prix,unite
+v01.mp3,Lea,fr,"Bissap séché, mille deux cents francs le sachet.",Bissap séché,1200,sachet
+v02.mp3,Celine,fr,"Mangues de Casamance, mille francs le kilo.",Mangues de Casamance,1000,kilo
+v03.mp3,Mathieu,fr,"Poivre de Sélim, cinq cents francs le sachet.",Poivre de Sélim,500,sachet
+v04.mp3,Remi,fr,"Beurre de karité, deux mille cinq cents francs la pièce.",Beurre de karité,2500,pièce
+v05.mp3,Lea,fr,"Pagne wax, trois mille francs le mètre.",Pagne wax,3000,mètre
+v06.mp3,Celine,fr,"Huile de palme, mille cinq cents francs le litre.",Huile de palme,1500,litre
+v07.mp3,Mathieu,fr,"Gombo frais, cinq cents francs le tas.",Gombo frais,500,tas
+v08.mp3,Remi,fr,"Panier tressé, quatre mille francs la pièce.",Panier tressé,4000,pièce
+v09.mp3,Isabelle,fr,"Bazin riche, six mille francs le mètre.",Bazin riche,6000,mètre
+v10.mp3,Lea,fr,"Arachides grillées, sept cent cinquante francs le sachet.",Arachides grillées,750,sachet
+w01.mp3,Lea,wo,"Bissap bi, junni franc sachet bi.",Bissap,1000,sachet

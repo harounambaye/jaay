@@ -11,3 +11,16 @@ Tilène			Tilène
 Sandaga			Sandaga
 Médina			Médina
 Colobane			Colobane
+mangue			mangue
+mangues			mangues
+karité			karité
+gombo			gombo
+arachide			arachide
+arachides			arachides
+piment			piment
+pagne			pagne
+pagnes			pagnes
+bazin			bazin
+encens			encens
+djembé			djembé
+kinkéliba			kinkéliba
