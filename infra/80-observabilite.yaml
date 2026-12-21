@@ -1,0 +1,120 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Jaay : observabilite avec CloudWatch (tableau de bord et page Coulisses)"
+
+# Tout reste dans l'offre gratuite de CloudWatch :
+# - les metriques Lambda sont envoyees d'office ;
+# - 3 tableaux de bord gratuits (50 metriques chacun), celui-ci en utilise 24 ;
+# - GetMetricStatistics compte dans le million de requetes API gratuites par mois.
+
+Parameters:
+  Origine:
+    Type: String
+    Description: Adresse https de la vitrine CloudFront, sans / final
+
+Resources:
+  TableauDeBord:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: jaay
+      DashboardBody: !Sub |
+        {
+          "start": "-PT24H",
+          "widgets": [
+            {"type": "text", "x": 0, "y": 0, "width": 24, "height": 2,
+             "properties": {"markdown": "# Jaay : les coulisses\nChaque courbe est une fonction Lambda, dans l'ordre du fil rouge : depot, vision, transcription, extraction, redaction, validation, catalogue, assistant."}},
+            {"type": "metric", "x": 0, "y": 2, "width": 12, "height": 7,
+             "properties": {"title": "Appels (par 5 minutes)", "region": "${AWS::Region}", "stat": "Sum", "period": 300, "view": "timeSeries", "stacked": true,
+              "metrics": [
+                ["AWS/Lambda", "Invocations", "FunctionName", "jaay-depot"],
+                ["...", "jaay-vision"], ["...", "jaay-transcription"], ["...", "jaay-extraction"],
+                ["...", "jaay-redaction"], ["...", "jaay-validation"], ["...", "jaay-catalogue"], ["...", "jaay-assistant"]]}},
+            {"type": "metric", "x": 12, "y": 2, "width": 12, "height": 7,
+             "properties": {"title": "Erreurs (par 5 minutes)", "region": "${AWS::Region}", "stat": "Sum", "period": 300, "view": "timeSeries", "stacked": true,
+              "metrics": [
+                ["AWS/Lambda", "Errors", "FunctionName", "jaay-depot"],
+                ["...", "jaay-vision"], ["...", "jaay-transcription"], ["...", "jaay-extraction"],
+                ["...", "jaay-redaction"], ["...", "jaay-validation"], ["...", "jaay-catalogue"], ["...", "jaay-assistant"]]}},
+            {"type": "metric", "x": 0, "y": 9, "width": 24, "height": 6,
+             "properties": {"title": "Duree moyenne (ms) sur 24 heures", "region": "${AWS::Region}", "stat": "Average", "period": 86400, "view": "bar",
+              "metrics": [
+                ["AWS/Lambda", "Duration", "FunctionName", "jaay-depot"],
+                ["...", "jaay-vision"], ["...", "jaay-transcription"], ["...", "jaay-extraction"],
+                ["...", "jaay-redaction"], ["...", "jaay-validation"], ["...", "jaay-catalogue"], ["...", "jaay-assistant"]]}}
+          ]
+        }
+
+  Journaux:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/jaay-coulisses
+      RetentionInDays: 7
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: jaay-coulisses
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jaay-coulisses
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Lire les statistiques des metriques. Cette action ne se limite pas
+              # a une ressource : AWS n'accepte que "*". Elle ne fait que lire.
+              - Effect: Allow
+                Action: cloudwatch:GetMetricStatistics
+                Resource: "*"
+              # Ecrire ses journaux
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Journaux.Arn
+
+  Fonction:
+    Type: AWS::Lambda::Function
+    DependsOn: Journaux
+    Properties:
+      FunctionName: jaay-coulisses
+      Description: Activite des fonctions de Jaay, lue dans CloudWatch
+      Runtime: python3.13
+      Handler: app.handler
+      Role: !GetAtt Role.Arn
+      Code: ../lambdas/coulisses
+      Timeout: 15
+      MemorySize: 256
+
+  Adresse:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Fonction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref Origine]
+        AllowMethods: [GET]
+
+  # Une URL publique demande ces deux autorisations
+  AutorisationUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fonction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  AutorisationAppel:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fonction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Url:
+    Value: !GetAtt Adresse.FunctionUrl
+  TableauDeBord:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/jaay
