@@ -1,31 +1,31 @@
 {
-  "_note": "Version minimale livrée par Harouna (HA4). Papa la complète et justifie le seuil dans PA5.",
-  "seuil_confiance": 70,
+  "_note": "Complétée par la mesure PA5 (docs/mesures-vision.md). Seuil 60 : 8 photos sur 10 dans le bon rayon, contre 6 à 70 et 80. Produce est retiré : trop général, il passait avant Spice sur le poivre.",
+  "seuil_confiance": 60,
   "rayons": [
     {
       "id": "fruits-legumes",
       "nom": "Fruits et légumes",
-      "etiquettes": ["Fruit", "Vegetable", "Produce", "Mango", "Banana", "Citrus Fruit", "Orange", "Lemon", "Tomato", "Onion", "Pepper", "Potato", "Cabbage", "Carrot", "Melon", "Watermelon"]
+      "etiquettes": ["Fruit", "Vegetable", "Mango", "Banana", "Citrus Fruit", "Orange", "Lemon", "Lime", "Tomato", "Onion", "Pepper", "Bell Pepper", "Potato", "Sweet Potato", "Cabbage", "Carrot", "Melon", "Watermelon", "Okra", "Eggplant", "Papaya", "Pineapple", "Avocado", "Coconut"]
     },
     {
       "id": "epices",
       "nom": "Épices",
-      "etiquettes": ["Spice", "Herbs", "Seasoning", "Powder", "Chili Pepper", "Ginger", "Garlic", "Cinnamon", "Bean", "Seed", "Grain"]
+      "etiquettes": ["Spice", "Herbs", "Herbal", "Seasoning", "Powder", "Chili Pepper", "Ginger", "Garlic", "Cinnamon", "Bean", "Seed", "Grain", "Peanut", "Nut", "Clove"]
     },
     {
       "id": "tissus",
       "nom": "Tissus",
-      "etiquettes": ["Textile", "Fabric", "Clothing", "Silk", "Linen", "Pattern", "Batik", "Scarf", "Apparel"]
+      "etiquettes": ["Textile", "Fabric", "Clothing", "Silk", "Linen", "Pattern", "Batik", "Scarf", "Apparel", "Patchwork", "Tapestry", "Quilt", "Applique", "Dress", "Shirt"]
     },
     {
       "id": "artisanat",
       "nom": "Artisanat",
-      "etiquettes": ["Basket", "Woven", "Pottery", "Handicraft", "Wood", "Sculpture", "Bead", "Jewelry", "Leather", "Art", "Craft"]
+      "etiquettes": ["Basket", "Woven", "Weaving", "Pottery", "Handicraft", "Wood", "Sculpture", "Bead", "Jewelry", "Leather", "Art", "Craft", "Drum", "Percussion", "Musical Instrument", "Kettledrum", "Mask", "Bowl", "Vase"]
     },
     {
       "id": "cosmetiques",
       "nom": "Cosmétiques",
-      "etiquettes": ["Cosmetics", "Bottle", "Lotion", "Soap", "Perfume", "Cream", "Shea Butter", "Oil", "Jar"]
+      "etiquettes": ["Cosmetics", "Bottle", "Lotion", "Soap", "Perfume", "Cream", "Shea Butter", "Butter", "Oil", "Jar"]
     }
   ]
 }

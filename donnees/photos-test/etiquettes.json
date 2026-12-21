@@ -1,0 +1,1053 @@
+{
+ "mangues.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Food",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Fruit",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Plant",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Produce",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Mango",
+    "Confidence": 99.8
+   },
+   {
+    "Name": "Pear",
+    "Confidence": 97.7
+   }
+  ],
+  "moderation": []
+ },
+ "gombo.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Food",
+    "Confidence": 99.9
+   },
+   {
+    "Name": "Produce",
+    "Confidence": 99.9
+   },
+   {
+    "Name": "Plant",
+    "Confidence": 99.9
+   },
+   {
+    "Name": "Okra",
+    "Confidence": 93.1
+   },
+   {
+    "Name": "Vegetable",
+    "Confidence": 93.1
+   }
+  ],
+  "moderation": []
+ },
+ "bissap.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Herbal",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Herbs",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Plant",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Flower",
+    "Confidence": 96.8
+   },
+   {
+    "Name": "Petal",
+    "Confidence": 96.8
+   },
+   {
+    "Name": "Beverage",
+    "Confidence": 93.6
+   },
+   {
+    "Name": "Soda",
+    "Confidence": 93.6
+   },
+   {
+    "Name": "Juice",
+    "Confidence": 90.0
+   },
+   {
+    "Name": "Food",
+    "Confidence": 75.0
+   },
+   {
+    "Name": "Meal",
+    "Confidence": 75.0
+   },
+   {
+    "Name": "Produce",
+    "Confidence": 71.2
+   },
+   {
+    "Name": "Leaf",
+    "Confidence": 70.4
+   },
+   {
+    "Name": "Alcohol",
+    "Confidence": 68.8
+   },
+   {
+    "Name": "Cocktail",
+    "Confidence": 68.8
+   },
+   {
+    "Name": "Business Card",
+    "Confidence": 68.6
+   },
+   {
+    "Name": "Paper",
+    "Confidence": 68.6
+   },
+   {
+    "Name": "Text",
+    "Confidence": 68.6
+   },
+   {
+    "Name": "Fruit",
+    "Confidence": 63.3
+   },
+   {
+    "Name": "Lunch",
+    "Confidence": 56.5
+   },
+   {
+    "Name": "Flower Arrangement",
+    "Confidence": 56.2
+   },
+   {
+    "Name": "Mojito",
+    "Confidence": 56.2
+   },
+   {
+    "Name": "Dish",
+    "Confidence": 55.8
+   },
+   {
+    "Name": "Mint",
+    "Confidence": 55.4
+   },
+   {
+    "Name": "Liquor",
+    "Confidence": 54.8
+   },
+   {
+    "Name": "Red Wine",
+    "Confidence": 54.8
+   },
+   {
+    "Name": "Wine",
+    "Confidence": 54.8
+   },
+   {
+    "Name": "Parsley",
+    "Confidence": 54.3
+   },
+   {
+    "Name": "Leafy Green Vegetable",
+    "Confidence": 54.2
+   },
+   {
+    "Name": "Vegetable",
+    "Confidence": 54.2
+   },
+   {
+    "Name": "Berry",
+    "Confidence": 54.1
+   },
+   {
+    "Name": "Food Presentation",
+    "Confidence": 54.1
+   },
+   {
+    "Name": "Smoothie",
+    "Confidence": 53.9
+   },
+   {
+    "Name": "Relish",
+    "Confidence": 53.9
+   },
+   {
+    "Name": "Flower Bouquet",
+    "Confidence": 53.4
+   },
+   {
+    "Name": "Blade",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Knife",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Weapon",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Pomegranate",
+    "Confidence": 53.1
+   },
+   {
+    "Name": "Kale",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Cup",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Cooking",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Sliced",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Potted Plant",
+    "Confidence": 51.9
+   },
+   {
+    "Name": "Strawberry",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Onion",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Jar",
+    "Confidence": 51.2
+   },
+   {
+    "Name": "Pottery",
+    "Confidence": 51.2
+   },
+   {
+    "Name": "Vase",
+    "Confidence": 51.2
+   },
+   {
+    "Name": "Radish",
+    "Confidence": 51.2
+   },
+   {
+    "Name": "Gin",
+    "Confidence": 51.2
+   },
+   {
+    "Name": "Bag",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Plastic",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Plastic Bag",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Pickle",
+    "Confidence": 50.9
+   },
+   {
+    "Name": "Citrus Fruit",
+    "Confidence": 50.9
+   },
+   {
+    "Name": "Chocolate",
+    "Confidence": 50.7
+   },
+   {
+    "Name": "Dessert",
+    "Confidence": 50.7
+   },
+   {
+    "Name": "Jelly",
+    "Confidence": 50.7
+   },
+   {
+    "Name": "Chef",
+    "Confidence": 50.6
+   },
+   {
+    "Name": "Person",
+    "Confidence": 50.6
+   },
+   {
+    "Name": "Cutlery",
+    "Confidence": 50.6
+   },
+   {
+    "Name": "Tea",
+    "Confidence": 50.5
+   },
+   {
+    "Name": "Meat",
+    "Confidence": 50.4
+   },
+   {
+    "Name": "Steak",
+    "Confidence": 50.4
+   },
+   {
+    "Name": "Stew",
+    "Confidence": 50.3
+   },
+   {
+    "Name": "Seasoning",
+    "Confidence": 50.3
+   },
+   {
+    "Name": "Glass",
+    "Confidence": 50.3
+   },
+   {
+    "Name": "Yogurt",
+    "Confidence": 50.2
+   },
+   {
+    "Name": "Pepper",
+    "Confidence": 50.2
+   },
+   {
+    "Name": "Noodle",
+    "Confidence": 50.0
+   }
+  ],
+  "moderation": []
+ },
+ "poivre.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Food",
+    "Confidence": 95.3
+   },
+   {
+    "Name": "Produce",
+    "Confidence": 90.0
+   },
+   {
+    "Name": "Ammunition",
+    "Confidence": 85.6
+   },
+   {
+    "Name": "Grenade",
+    "Confidence": 85.6
+   },
+   {
+    "Name": "Weapon",
+    "Confidence": 85.6
+   },
+   {
+    "Name": "Spice",
+    "Confidence": 61.1
+   },
+   {
+    "Name": "Grain",
+    "Confidence": 56.9
+   },
+   {
+    "Name": "Seed",
+    "Confidence": 56.9
+   },
+   {
+    "Name": "Dessert",
+    "Confidence": 53.7
+   },
+   {
+    "Name": "Nut",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Plant",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Vegetable",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Okra",
+    "Confidence": 51.8
+   },
+   {
+    "Name": "Fruit",
+    "Confidence": 51.0
+   },
+   {
+    "Name": "Peanut",
+    "Confidence": 50.3
+   }
+  ],
+  "moderation": []
+ },
+ "wax.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Art",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Handicraft",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Accessories",
+    "Confidence": 98.9
+   },
+   {
+    "Name": "Bag",
+    "Confidence": 94.3
+   },
+   {
+    "Name": "Handbag",
+    "Confidence": 94.3
+   },
+   {
+    "Name": "Bazaar",
+    "Confidence": 57.2
+   },
+   {
+    "Name": "Market",
+    "Confidence": 57.2
+   },
+   {
+    "Name": "Shop",
+    "Confidence": 57.2
+   },
+   {
+    "Name": "Ornament",
+    "Confidence": 56.3
+   },
+   {
+    "Name": "Patchwork",
+    "Confidence": 56.2
+   },
+   {
+    "Name": "Modern Art",
+    "Confidence": 56.1
+   },
+   {
+    "Name": "Tapestry",
+    "Confidence": 55.8
+   },
+   {
+    "Name": "Purse",
+    "Confidence": 55.8
+   },
+   {
+    "Name": "Jewelry",
+    "Confidence": 55.4
+   },
+   {
+    "Name": "Applique",
+    "Confidence": 54.3
+   },
+   {
+    "Name": "Pattern",
+    "Confidence": 54.3
+   },
+   {
+    "Name": "Formal Wear",
+    "Confidence": 52.8
+   },
+   {
+    "Name": "Tie",
+    "Confidence": 52.8
+   },
+   {
+    "Name": "Drawing",
+    "Confidence": 52.3
+   },
+   {
+    "Name": "Bangles",
+    "Confidence": 51.8
+   },
+   {
+    "Name": "Quilt",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Stained Glass",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Woven",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Mosaic",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Tile",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Boutique",
+    "Confidence": 51.0
+   },
+   {
+    "Name": "Person",
+    "Confidence": 50.2
+   },
+   {
+    "Name": "Weaving",
+    "Confidence": 50.2
+   },
+   {
+    "Name": "Doodle",
+    "Confidence": 50.1
+   }
+  ],
+  "moderation": []
+ },
+ "tissu-africain.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Clothing",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Shirt",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Sleeve",
+    "Confidence": 99.9
+   },
+   {
+    "Name": "Long Sleeve",
+    "Confidence": 99.7
+   },
+   {
+    "Name": "Pattern",
+    "Confidence": 99.5
+   },
+   {
+    "Name": "Adult",
+    "Confidence": 94.1
+   },
+   {
+    "Name": "Male",
+    "Confidence": 94.1
+   },
+   {
+    "Name": "Man",
+    "Confidence": 94.1
+   },
+   {
+    "Name": "Person",
+    "Confidence": 94.1
+   },
+   {
+    "Name": "Dress Shirt",
+    "Confidence": 91.0
+   },
+   {
+    "Name": "Paisley",
+    "Confidence": 70.0
+   },
+   {
+    "Name": "Beachwear",
+    "Confidence": 54.6
+   },
+   {
+    "Name": "Blouse",
+    "Confidence": 54.3
+   },
+   {
+    "Name": "Pants",
+    "Confidence": 51.0
+   }
+  ],
+  "moderation": []
+ },
+ "panier.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Art",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Handicraft",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Plate",
+    "Confidence": 78.3
+   },
+   {
+    "Name": "Person",
+    "Confidence": 55.6
+   },
+   {
+    "Name": "Weaving",
+    "Confidence": 55.6
+   },
+   {
+    "Name": "Woven",
+    "Confidence": 52.3
+   }
+  ],
+  "moderation": []
+ },
+ "djembe.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Drum",
+    "Confidence": 99.4
+   },
+   {
+    "Name": "Musical Instrument",
+    "Confidence": 99.4
+   },
+   {
+    "Name": "Percussion",
+    "Confidence": 99.4
+   },
+   {
+    "Name": "Kettledrum",
+    "Confidence": 80.7
+   },
+   {
+    "Name": "Conga",
+    "Confidence": 54.4
+   },
+   {
+    "Name": "Art",
+    "Confidence": 50.8
+   }
+  ],
+  "moderation": []
+ },
+ "karite.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Food",
+    "Confidence": 92.5
+   },
+   {
+    "Name": "Cake",
+    "Confidence": 88.5
+   },
+   {
+    "Name": "Dessert",
+    "Confidence": 88.5
+   },
+   {
+    "Name": "Wedding",
+    "Confidence": 88.5
+   },
+   {
+    "Name": "Wedding Cake",
+    "Confidence": 88.5
+   },
+   {
+    "Name": "Butter",
+    "Confidence": 63.8
+   },
+   {
+    "Name": "Cream",
+    "Confidence": 57.9
+   },
+   {
+    "Name": "Icing",
+    "Confidence": 57.0
+   },
+   {
+    "Name": "Ice Cream",
+    "Confidence": 56.6
+   },
+   {
+    "Name": "Dough",
+    "Confidence": 55.7
+   },
+   {
+    "Name": "Pasta",
+    "Confidence": 55.0
+   },
+   {
+    "Name": "Ravioli",
+    "Confidence": 55.0
+   },
+   {
+    "Name": "Sweets",
+    "Confidence": 54.0
+   },
+   {
+    "Name": "Brie",
+    "Confidence": 53.6
+   },
+   {
+    "Name": "Chocolate",
+    "Confidence": 53.4
+   },
+   {
+    "Name": "Fudge",
+    "Confidence": 53.4
+   },
+   {
+    "Name": "Custard",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Blade",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Cooking",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Knife",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Sliced",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Weapon",
+    "Confidence": 53.0
+   },
+   {
+    "Name": "Mashed Potato",
+    "Confidence": 52.7
+   },
+   {
+    "Name": "Pie",
+    "Confidence": 51.5
+   },
+   {
+    "Name": "Dairy",
+    "Confidence": 50.4
+   },
+   {
+    "Name": "Pastry",
+    "Confidence": 50.4
+   },
+   {
+    "Name": "Spice",
+    "Confidence": 50.3
+   }
+  ],
+  "moderation": []
+ },
+ "savon-noir.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Ball",
+    "Confidence": 89.5
+   },
+   {
+    "Name": "Baseball",
+    "Confidence": 89.5
+   },
+   {
+    "Name": "Baseball (Ball)",
+    "Confidence": 89.5
+   },
+   {
+    "Name": "Sport",
+    "Confidence": 89.5
+   },
+   {
+    "Name": "Pebble",
+    "Confidence": 57.5
+   },
+   {
+    "Name": "Rugby",
+    "Confidence": 57.4
+   },
+   {
+    "Name": "Rugby Ball",
+    "Confidence": 57.1
+   },
+   {
+    "Name": "Food",
+    "Confidence": 55.6
+   },
+   {
+    "Name": "Dessert",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Logo",
+    "Confidence": 52.7
+   },
+   {
+    "Name": "Chocolate",
+    "Confidence": 52.2
+   },
+   {
+    "Name": "Grain",
+    "Confidence": 51.8
+   },
+   {
+    "Name": "Produce",
+    "Confidence": 51.8
+   },
+   {
+    "Name": "Cocoa",
+    "Confidence": 51.7
+   },
+   {
+    "Name": "Bronze",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Electronics",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Hardware",
+    "Confidence": 51.1
+   },
+   {
+    "Name": "Seed",
+    "Confidence": 50.6
+   }
+  ],
+  "moderation": []
+ },
+ "sans-produit.jpg": {
+  "etiquettes": [
+   {
+    "Name": "Neighborhood",
+    "Confidence": 100.0
+   },
+   {
+    "Name": "Grass",
+    "Confidence": 99.4
+   },
+   {
+    "Name": "Plant",
+    "Confidence": 99.4
+   },
+   {
+    "Name": "Suburb",
+    "Confidence": 98.6
+   },
+   {
+    "Name": "Tree",
+    "Confidence": 98.5
+   },
+   {
+    "Name": "Tree Trunk",
+    "Confidence": 98.5
+   },
+   {
+    "Name": "Outdoors",
+    "Confidence": 91.6
+   },
+   {
+    "Name": "Graveyard",
+    "Confidence": 89.0
+   },
+   {
+    "Name": "Person",
+    "Confidence": 87.9
+   },
+   {
+    "Name": "Nature",
+    "Confidence": 87.6
+   },
+   {
+    "Name": "Architecture",
+    "Confidence": 87.4
+   },
+   {
+    "Name": "Building",
+    "Confidence": 87.4
+   },
+   {
+    "Name": "Housing",
+    "Confidence": 87.4
+   },
+   {
+    "Name": "House",
+    "Confidence": 73.7
+   },
+   {
+    "Name": "Campus",
+    "Confidence": 56.7
+   },
+   {
+    "Name": "Garden",
+    "Confidence": 56.4
+   },
+   {
+    "Name": "Hotel",
+    "Confidence": 56.2
+   },
+   {
+    "Name": "Resort",
+    "Confidence": 56.2
+   },
+   {
+    "Name": "Cottage",
+    "Confidence": 55.7
+   },
+   {
+    "Name": "Scenery",
+    "Confidence": 55.7
+   },
+   {
+    "Name": "Park",
+    "Confidence": 55.6
+   },
+   {
+    "Name": "Vegetation",
+    "Confidence": 55.1
+   },
+   {
+    "Name": "City",
+    "Confidence": 55.0
+   },
+   {
+    "Name": "Lawn",
+    "Confidence": 55.0
+   },
+   {
+    "Name": "Field",
+    "Confidence": 54.9
+   },
+   {
+    "Name": "Grassland",
+    "Confidence": 54.9
+   },
+   {
+    "Name": "Flower",
+    "Confidence": 54.7
+   },
+   {
+    "Name": "Monastery",
+    "Confidence": 54.6
+   },
+   {
+    "Name": "Countryside",
+    "Confidence": 54.3
+   },
+   {
+    "Name": "Row House",
+    "Confidence": 54.2
+   },
+   {
+    "Name": "Rural",
+    "Confidence": 53.9
+   },
+   {
+    "Name": "Land",
+    "Confidence": 53.5
+   },
+   {
+    "Name": "Fence",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Hedge",
+    "Confidence": 53.3
+   },
+   {
+    "Name": "Yard",
+    "Confidence": 52.9
+   },
+   {
+    "Name": "Meadow",
+    "Confidence": 52.9
+   },
+   {
+    "Name": "Ditch",
+    "Confidence": 52.9
+   },
+   {
+    "Name": "Shelter",
+    "Confidence": 52.7
+   },
+   {
+    "Name": "College",
+    "Confidence": 52.4
+   },
+   {
+    "Name": "Villa",
+    "Confidence": 52.3
+   },
+   {
+    "Name": "Grove",
+    "Confidence": 51.9
+   },
+   {
+    "Name": "Woodland",
+    "Confidence": 51.9
+   },
+   {
+    "Name": "Fir",
+    "Confidence": 51.8
+   },
+   {
+    "Name": "Spring",
+    "Confidence": 51.7
+   },
+   {
+    "Name": "Moss",
+    "Confidence": 51.5
+   },
+   {
+    "Name": "Farm",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Pasture",
+    "Confidence": 51.4
+   },
+   {
+    "Name": "Condo",
+    "Confidence": 50.9
+   },
+   {
+    "Name": "Daffodil",
+    "Confidence": 50.8
+   },
+   {
+    "Name": "Hut",
+    "Confidence": 50.7
+   },
+   {
+    "Name": "Gardening",
+    "Confidence": 50.5
+   },
+   {
+    "Name": "Ground",
+    "Confidence": 50.4
+   },
+   {
+    "Name": "Roof",
+    "Confidence": 50.0
+   }
+  ],
+  "moderation": []
+ }
+}
