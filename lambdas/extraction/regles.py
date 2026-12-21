@@ -39,6 +39,13 @@ DEBUTS_INUTILES = {
 FINS_INUTILES = {"à", "a", "au", "aux", "pour", "c'est", "cest", "est", "le", "la", "les",
                  "prix", "de", "du", "des", "et", "fait", "font", "coûte", "coute", "coûtent"}
 
+# Confusions fréquentes de Transcribe sur les produits du marché (mesurées : « Mangues » devient
+# « Manque », même avec le vocabulaire jaay-marche, car « manque » est un mot français courant).
+CORRECTIONS = {"manque": "mangue", "manques": "mangues", "bissape": "bissap", "wacs": "wax"}
+# Noms propres qui gardent leur majuscule dans le nom du produit.
+NOMS_PROPRES = {"casamance": "Casamance", "tilène": "Tilène", "sandaga": "Sandaga", "médina": "Médina",
+                "colobane": "Colobane", "dakar": "Dakar", "thiès": "Thiès", "sélim": "Sélim"}
+
 PRIX_MIN, PRIX_MAX = 25, 1_000_000
 CHIFFRES = re.compile(r"^\d+$")
 
@@ -119,7 +126,9 @@ def _produit(mots):
         mots = mots[:-1]
     if not mots:
         return None
-    nom = " ".join(mots[:6])
+    mots = [CORRECTIONS.get(mots[0], mots[0])] + mots[1:6]           # seul le premier mot est corrigé
+    mots = [NOMS_PROPRES.get(m, m) for m in mots]
+    nom = " ".join(mots)
     return nom[0].upper() + nom[1:]
 
 

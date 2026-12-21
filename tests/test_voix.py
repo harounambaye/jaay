@@ -1,4 +1,4 @@
-"""Tests locaux de jaay-transcription et jaay-extraction, sans AWS.
+﻿"""Tests locaux de jaay-transcription et jaay-extraction, sans AWS.
 
 Lancer depuis la racine du dépôt :  python -m unittest tests.test_voix -v
 """
@@ -120,7 +120,7 @@ class TestExtraction(unittest.TestCase):
                   for n in maj["ExpressionAttributeNames"] if n.startswith("#c")}
         self.assertEqual(champs["prix"], 1000)
         self.assertEqual(champs["unite"], "kilo")
-        self.assertEqual(champs["produit"], "Mangues de casamance")
+        self.assertEqual(champs["produit"], "Mangues de Casamance")
 
     def test_un_prix_douteux_n_est_pas_ecrit(self):
         table = FausseTable()
