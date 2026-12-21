@@ -143,7 +143,9 @@ class TestAssistant(unittest.TestCase):
         self.bedrock.bloquer = {"INPUT"}
         _, corps = demander(self.app, "Vous me livrez demain ?")
         self.assertTrue(corps["bloque"])
-        self.assertEqual(corps["reponse"], "Message du garde-fou.")
+        # Notre message, en UTF-8 propre, et non le texte renvoyé par le garde-fou
+        self.assertEqual(corps["reponse"], self.app.MESSAGES_REFUS["INPUT"])
+        self.assertIn("répondre", corps["reponse"])
         self.assertEqual(corps["produits"], [])
         self.assertEqual(self.bedrock.appels, [])
 
@@ -207,6 +209,15 @@ class TestAssistant(unittest.TestCase):
             with self.subTest(question):
                 _, corps = demander(self.app, question)
                 self.assertEqual([p["id"] for p in corps["produits"]], attendus)
+
+    def test_limite_de_prix_stricte_ou_non(self):
+        # Mesure PA7 : « à moins de 1 000 F » renvoyait aussi un produit à 1 000 F pile
+        import secours
+        self.assertEqual(secours.prix_maximal("Qu'avez-vous à moins de 1 000 F ?"), 999)
+        self.assertEqual(secours.prix_maximal("en dessous de 1000 francs"), 999)
+        self.assertEqual(secours.prix_maximal("jusqu'à 1 000 F"), 1000)
+        self.assertEqual(secours.prix_maximal("pas plus de 1000 F"), 1000)
+        self.assertIsNone(secours.prix_maximal("Du bissap ?"))
 
     def test_catalogue_vide_sans_appel_au_modele(self):
         app, _, bedrock = charger_module([])

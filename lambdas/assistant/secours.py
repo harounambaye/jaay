@@ -47,12 +47,18 @@ def _mots(texte):
     return {_racine(m) for m in re.findall(r"[a-z]{3,}", sans_accents(texte)) if m not in MOTS_VIDES}
 
 
+STRICT = ("moins", "sous", "inferieur", "en dessous")   # « moins de 1 000 F » exclut 1 000 F
+
+
 def prix_maximal(question):
+    """Le prix le plus haut accepté : « moins de 1 000 » donne 999, « jusqu'à 1 000 » donne 1 000."""
     trouve = PRIX_MAX.search(sans_accents(question))
     if not trouve:
         return None
     chiffres = re.sub(r"\D", "", trouve.group(1))
-    return int(chiffres) if chiffres else None
+    if not chiffres:
+        return None
+    return int(chiffres) - 1 if trouve.group(0).startswith(STRICT) else int(chiffres)
 
 
 def chercher(question, produits):

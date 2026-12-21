@@ -51,6 +51,11 @@ Tu réponds uniquement avec un objet JSON, sans texte autour :
 
 MESSAGE_AUCUN = "Aucun produit du catalogue ne correspond à votre demande pour le moment."
 MESSAGE_INCOMPRIS = "Je n'ai pas bien compris. Pouvez-vous reformuler votre question sur nos produits ?"
+# Les mêmes textes que BlockedInputMessaging et BlockedOutputsMessaging dans infra/70-bedrock.yaml
+MESSAGES_REFUS = {
+    "INPUT": "Je ne peux répondre qu'aux questions sur les produits du marché Tilène présents dans notre catalogue.",
+    "OUTPUT": "Je ne peux pas répondre à cette question. Je peux vous renseigner sur les produits et les prix du catalogue.",
+}
 
 journal = logging.getLogger()
 journal.setLevel(logging.INFO)
@@ -127,8 +132,9 @@ def controler(texte, source):
     )
     if resultat.get("action") != "GUARDRAIL_INTERVENED":
         return None
-    sorties = resultat.get("outputs") or [{}]
-    return sorties[0].get("text") or MESSAGE_INCOMPRIS
+    # Message écrit ici plutôt que repris du garde-fou : le texte renvoyé par ApplyGuardrail arrivait
+    # doublement encodé dans la fonction (« rÃ©pondre »), mesuré le 21/12 (docs/mesures-assistant.md).
+    return MESSAGES_REFUS[source]
 
 
 def demander_au_modele(question, catalogue):
